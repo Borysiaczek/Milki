@@ -1,38 +1,37 @@
 const LESSONS = [
   {
     id: 'course1',
-    title: 'Kurs 1: Sztuczny Neuron',
-    badge: 'Start',
+    title: '1. Sztuczny Neuron',
+    badge: 'Podstawy',
     html: `
-      <div class="space-y-3.5 text-xs leading-relaxed text-slate-300">
-        <div class="p-3 rounded-lg bg-cyan-950/35 border border-cyan-500/30">
-          <div class="text-[10px] font-mono uppercase text-cyan-300 font-semibold mb-1">Wyobraź sobie małą komisję decyzyjną</div>
-          <p class="text-[11px] text-slate-300">
-            Sztuczny neuron nie jest magiczny — działa jak <strong class="text-slate-100">głosowanie z wagami</strong>.
-            Dostaje kilka wskazówek (np. „widzę jedzenie po lewej”, „mam mało energii”), każdą mnoży przez to, jak bardzo jej ufa (<strong class="text-cyan-300">waga synaptyczna</strong>), dodaje własny próg ostrożności (<strong class="text-purple-300">bias</strong>) i zamienia wynik na jedną płynną decyzję od <code class="text-rose-300">-1</code> do <code class="text-cyan-300">+1</code>.
+      <div class="space-y-3.5 text-xs leading-relaxed text-[#c8cdd6]">
+        <div class="p-3.5 rounded bg-[#14171d] border border-[#242932]">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-[#e5b045] font-semibold mb-1">Komisja decyzyjna z wagami</div>
+          <p class="text-[11.5px] text-[#c8cdd6]">
+            Sztuczny neuron działa jak <strong class="text-[#eceef2]">ważone głosowanie</strong>. Odbiera sygnały wejściowe (np. odległość do pokarmu lub aktualną energię), każdy mnoży przez przypisaną <strong class="text-[#52d1a0]">wagę synaptyczną</strong>, dodaje próg bazowy (<strong class="text-[#a389f4]">bias</strong>), a następnie przepuszcza sumę przez funkcję <code class="text-[#eceef2]">tanh(x)</code>.
           </p>
         </div>
         <div class="grid grid-cols-3 gap-2">
-          <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
-            <div class="text-[10px] font-mono text-cyan-300 font-semibold">Waga dodatnia (+)</div>
-            <p class="text-[10.5px] text-slate-400 mt-1">„Im mocniejszy ten sygnał, tym bardziej chcę to zrobić!” (Cyjanowe linie i prążki DNA).</p>
+          <div class="p-2.5 rounded bg-[#14171d] border border-[#222730]">
+            <div class="text-[10px] font-mono text-[#52d1a0] font-semibold">Waga dodatnia (+)</div>
+            <p class="text-[10.5px] text-[#8b929e] mt-1">Wzmacnia bodziec — im wyższe wejście, tym silniejsze pobudzenie neuronu.</p>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
-            <div class="text-[10px] font-mono text-rose-300 font-semibold">Waga ujemna (-)</div>
-            <p class="text-[10.5px] text-slate-400 mt-1">„Ten sygnał mnie powstrzymuje lub każe zrobić odwrotnie!” (Czerwone linie i prążki DNA).</p>
+          <div class="p-2.5 rounded bg-[#14171d] border border-[#222730]">
+            <div class="text-[10px] font-mono text-[#e25c52] font-semibold">Waga ujemna (−)</div>
+            <p class="text-[10.5px] text-[#8b929e] mt-1">Hamuje reakcję lub odwraca jej kierunek (np. skręt w przeciwną stronę).</p>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
-            <div class="text-[10px] font-mono text-emerald-300 font-semibold">Funkcja tanh(x)</div>
-            <p class="text-[10.5px] text-slate-400 mt-1">Płynny suwak, który każdą liczbę ściska miękko do zakresu <code class="text-slate-200">[-1, +1]</code>.</p>
+          <div class="p-2.5 rounded bg-[#14171d] border border-[#222730]">
+            <div class="text-[10px] font-mono text-[#e5b045] font-semibold">Aktywacja tanh(x)</div>
+            <p class="text-[10.5px] text-[#8b929e] mt-1">Gładka krzywa nieliniowa zamykająca każdy wynik w przedziale <code class="text-[#eceef2]">[-1, +1]</code>.</p>
           </div>
         </div>
-        <div class="p-3 rounded-lg bg-slate-950/80 border border-slate-800">
-          <div class="text-[10px] font-mono uppercase text-slate-400 mb-1">Wzór jednego neuronu</div>
-          <div class="font-mono text-xs text-cyan-200 bg-slate-900/90 px-3 py-1.5 rounded border border-slate-800">
-            wynik = tanh( w₁·wejście₁ + w₂·wejście₂ + ... + bias )
+        <div class="p-3 rounded bg-[#0b0d10] border border-[#1f242d]">
+          <div class="text-[9.5px] font-mono uppercase text-[#6e7684] mb-1">Równanie pojedynczego neuronu</div>
+          <div class="font-mono text-xs text-[#eceef2] bg-[#14171d] px-3 py-2 rounded border border-[#222730]">
+            y = tanh( w₁·x₁ + w₂·x₂ + ... + wₙ·xₙ + b )
           </div>
-          <p class="text-[10.5px] text-slate-400 mt-2">
-            Wszystkie 183 wagi i biasy miłka możesz obejrzeć w prawym panelu Inspektora jako kolorowy <strong class="text-cyan-300">Kod DNA Wag</strong>. Po użyciu „Klonuj i mutuj” zobaczysz dokładnie, które prążki DNA zmieniły się u potomka!
+          <p class="text-[10.5px] text-[#8b929e] mt-2">
+            Wszystkie <strong class="text-[#eceef2]">497 parametrów</strong> obu sieci miłka są wizualizowane w skanerze jako obracająca się w 3D helisa DNA. Po kliknięciu <em>Klonuj i mutuj</em> możesz porównać genom rodzica i potomka.
           </p>
         </div>
       </div>
@@ -40,66 +39,62 @@ const LESSONS = [
   },
   {
     id: 'course2',
-    title: 'Kurs 2: Mózg 14→10→3',
-    badge: 'Warstwy',
+    title: '2. Dwumózgowie 18→12→3 + 12→8↻→6',
+    badge: 'Topologia',
     html: `
-      <div class="space-y-3.5 text-xs leading-relaxed text-slate-300">
-        <p>
-          Jeden neuron potrafi tylko proste „jeśli A, to B”. Dopiero połączenie neuronów w <strong class="text-cyan-300">3 warstwy (MLP)</strong> pozwala miłkowi łączyć fakty — np. <em>„widzę pokarm z przodu, ALE z prawej nadpływa drapieżnik, więc skręcam w lewo i włączam sprint!”</em>.
+      <div class="space-y-3.5 text-xs leading-relaxed text-[#c8cdd6]">
+        <p class="text-[11.5px]">
+          Każdy miłek posiada teraz <strong class="text-[#eceef2]">dwa sprzężone mózgi</strong>: szybki <strong class="text-[#52a8f2]">Rdzeń Motoryczny (18→12→3)</strong> oraz rekurencyjną <strong class="text-[#c084fc]">Korę Świadomości (12→8↻→6)</strong>, które komunikują się w czasie rzeczywistym.
         </p>
         <div class="grid grid-cols-2 gap-2.5">
-          <div class="p-3 rounded-lg bg-slate-900/75 border border-slate-800 space-y-1">
-            <div class="text-[10px] font-mono uppercase text-cyan-300 font-semibold">Wejścia (14 zmysłów)</div>
-            <div class="text-[10.5px] text-slate-300 space-y-0.5">
-              <div><code class="text-cyan-300 font-bold">O1–O5</code> Odległość na 5 promieniach wzroku (1 = dotyk).</div>
-              <div><code class="text-cyan-300 font-bold">T1–T5</code> Co widać: <span class="text-emerald-300">+1</span> cel pokarmowy, <span class="text-rose-400">-1</span> drapieżnik/toksyna, <span class="text-slate-400">0</span> skała/pusto.</div>
-              <div><code class="text-cyan-300 font-bold">ENE / PRĘ / OBR</code> Stan ciała: energia, prędkość i obrót.</div>
-              <div><code class="text-cyan-300 font-bold">ZEG</code> Wewnętrzny metronom <code class="text-slate-200">sin(wiek·f)</code> do rytmicznego pływania.</div>
+          <div class="p-3 rounded bg-[#14171d] border border-[#222730] space-y-1.5">
+            <div class="text-[10px] font-mono uppercase text-[#52a8f2] font-semibold">Rdzeń Motoryczny (18 wejść → 12 → 3)</div>
+            <div class="text-[10.5px] text-[#9aa1ae] space-y-1">
+              <div><code class="text-[#eceef2]">O1–O5 / T1–T5</code> 5 promieni wzroku i klasyfikacja celu (<span class="text-[#52d1a0]">+1</span> pokarm, <span class="text-[#e25c52]">-1</span> wróg).</div>
+              <div><code class="text-[#eceef2]">ENE / PRĘ / OBR / ZEG</code> Propriocepcja energii, ruchu i zegara wewnętrznego.</div>
+              <div><code class="text-[#c084fc]">WOL / EMO / POB / WIĘ</code> Sygnały zstępujące z Kory Świadomości modulujące kurs i uwagę!</div>
             </div>
           </div>
-          <div class="p-3 rounded-lg bg-slate-900/75 border border-slate-800 space-y-1.5">
-            <div class="text-[10px] font-mono uppercase text-purple-300 font-semibold">Warstwa Ukryta (10) → Wyjścia (3)</div>
-            <p class="text-[10.5px] text-slate-400">
-              10 neuronów ukrytych to <strong class="text-slate-200">wykrywacze sytuacji</strong>. Każdy łączy wszystkie 14 wejść i przekazuje swoją opinię do 3 mięśni:
+          <div class="p-3 rounded bg-[#14171d] border border-[#222730] space-y-1.5">
+            <div class="text-[10px] font-mono uppercase text-[#c084fc] font-semibold">Kora Świadomości (12 → 8 ↻ → 6)</div>
+            <p class="text-[10.5px] text-[#8b929e]">
+              8 neuronów w pętli rekurencyjnej z indywidualną stałą czasu pamięci (<code class="text-[#fbbf24]">α</code>) przetwarza bodźce wewnętrzne:
             </p>
-            <div class="text-[10.5px] text-slate-300 space-y-0.5">
-              <div><code class="text-emerald-300 font-bold">NAP</code> — siła napędu wici (przód / tył).</div>
-              <div><code class="text-emerald-300 font-bold">SKR</code> — kierunek skrętu (lewo / prawo).</div>
-              <div><code class="text-emerald-300 font-bold">SPR</code> — powyżej <code class="text-cyan-300">+0.5</code> włącza sprint lub ugryzienie!</div>
+            <div class="text-[10px] text-[#9aa1ae] space-y-1">
+              <div><code class="text-[#eceef2]">WAL / POB / WOL</code> — walencja emocjonalna, pobudzenie (lub sen) i intencja skupienia.</div>
+              <div><code class="text-[#eceef2]">GŁO / EMP</code> — pieśń/alarm bioluminescencyjny oraz gotowość do altruizmu.</div>
+              <div><code class="text-[#eceef2]">PRZ</code> — predykcja własnego dobrostanu w kolejnej chwili.</div>
             </div>
           </div>
-        </div>
-        <div class="p-2.5 rounded-lg bg-emerald-950/30 border border-emerald-500/30 text-[11px] text-emerald-200">
-          <strong>Wskazówka:</strong> Kliknij dowolnego miłka na mapie i najedź myszką na neurony w prawym panelu Inspektora — podświetlą się dokładnie jego połączenia oraz opis roli każdego neuronu.
         </div>
       </div>
     `
   },
   {
     id: 'course3',
-    title: 'Kurs 3: Jak uczy się Ewolucja?',
-    badge: 'Genetyka',
+    title: '3. Neuroewolucja',
+    badge: 'Algorytm',
     html: `
-      <div class="space-y-3.5 text-xs leading-relaxed text-slate-300">
-        <p>
-          Nikt nie programuje miłkom zasad „jedz zielone, unikaj fioletowego”. Pierwsze pokolenie ma <strong class="text-slate-100">całkowicie losowe mózgi</strong>! Inteligencja rodzi się sama przez <strong class="text-purple-300">neuroewolucję</strong> — połączenie sieci neuronowych z algorytmem genetycznym:
+      <div class="space-y-3.5 text-xs leading-relaxed text-[#c8cdd6]">
+        <p class="text-[11.5px]">
+          W symulatorze nie ma propagacji wstecznej ani funkcji straty. Sieci uczą się metodą <strong class="text-[#eceef2]">neuroewolucji</strong> — selekcja naturalna sama eliminuje nieefektywne wagi i nagradza skuteczne strategie przetrwania.
         </p>
         <div class="grid grid-cols-2 gap-2.5">
-          <div class="p-2.5 rounded-lg bg-slate-900/75 border border-slate-800">
-            <div class="text-[10px] font-mono uppercase text-emerald-300 font-semibold">1. Przeżycie = Ocena (Fitness)</div>
-            <p class="text-[10.5px] text-slate-400 mt-1">Miłki, które lepiej zdobywają energię, przekraczają próg <strong class="text-slate-200">85% energii</strong> i wydają potomstwo. Reszta ginie i zamienia się w padlinę.</p>
+          <div class="p-2.5 rounded bg-[#14171d] border border-[#222730]">
+            <div class="text-[10px] font-mono uppercase text-[#52d1a0] font-semibold">1. Próg Reprodukcji</div>
+            <p class="text-[10.5px] text-[#8b929e] mt-1">Zgromadzenie 85% energii (90% dla Alf) uruchamia podział i przekazanie 40% energii dziecku.</p>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/75 border border-slate-800">
-            <div class="text-[10px] font-mono uppercase text-cyan-300 font-semibold">2. Krzyżowanie (Crossover)</div>
-            <p class="text-[10.5px] text-slate-400 mt-1">Gdy w promieniu <code class="text-slate-200">100 px</code> jest partner, dziecko dziedziczy mieszankę wag neuronowych i genów diety obojga rodziców.</p>
+          <div class="p-2.5 rounded bg-[#14171d] border border-[#222730]">
+            <div class="text-[10px] font-mono uppercase text-[#52a8f2] font-semibold">2. Krzyżowanie Genomu</div>
+            <p class="text-[10.5px] text-[#8b929e] mt-1">Obecność kompatybilnego partnera w promieniu 100 px pozwala wymieszać wagi synaptyczne obojga rodziców.</p>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/75 border border-slate-800">
-            <div class="text-[10px] font-mono uppercase text-amber-300 font-semibold">3. Mutacja Gaussa</div>
-            <p class="text-[10.5px] text-slate-400 mt-1">Drobne losowe zmiany wag (rozkład normalny Boxa-Mullera) pozwalają odkrywać nowe strategie, ale zbyt wysoka mutacja (np. 32%) niszczy wyuczone wagi.</p>
+          <div class="p-2.5 rounded bg-[#14171d] border border-[#222730]">
+            <div class="text-[10px] font-mono uppercase text-[#e5b045] font-semibold">3. Szum Gaussa (Box-Muller)</div>
+            <p class="text-[10.5px] text-[#8b929e] mt-1">Losowe perturbacje wag oraz mutacje morfologii (rozmiaru, zasięgu sensorów, FOV i diety) tworzą nowe adaptacje.</p>
           </div>
-          <div class="p-2.5 rounded-lg bg-slate-900/75 border border-slate-800">
-            <div class="text-[10px] font-mono uppercase text-purple-300 font-semibold">4. Galeria Sław (Elitaryzm)</div>
-            <p class="text-[10.5px] text-slate-400 mt-1">Najdłużej żyjące miłki trafiają do Galerii Sław. Możesz je w każdej chwili <strong class="text-cyan-300">wskrzesić</strong>, a przy kryzysie populacji ratują ekosystem przed wymarciem.</p>
+          <div class="p-2.5 rounded bg-[#14171d] border border-[#222730]">
+            <div class="text-[10px] font-mono uppercase text-[#a389f4] font-semibold">4. Dynastie i Elitaryzm</div>
+            <p class="text-[10.5px] text-[#8b929e] mt-1">Każdy miłek pamięta swojego założyciela rodu z P1, a 3 najdłużej żyjące genomy chronią ekosystem przed wymarciem.</p>
           </div>
         </div>
       </div>
@@ -107,93 +102,169 @@ const LESSONS = [
   },
   {
     id: 'course4',
-    title: 'Kurs 4: Łańcuch i Świat',
-    badge: 'Ekosystem',
+    title: '4. Ekologia i Teren',
+    badge: 'Środowisko',
     html: `
-      <div class="space-y-3 text-xs leading-relaxed text-slate-300">
+      <div class="space-y-3 text-xs leading-relaxed text-[#c8cdd6]">
         <div class="grid grid-cols-2 gap-2">
-          <div class="p-2 rounded-lg bg-emerald-950/30 border border-emerald-500/30">
-            <div class="text-[10px] font-mono uppercase text-emerald-300 font-semibold">Roślinożerca &amp; Padlinożerca</div>
-            <p class="text-[10.5px] text-slate-400 mt-0.5"><strong class="text-emerald-200">Szmaragdowi</strong> zjadają florę, a <strong class="text-violet-300">Fioletowi</strong> żywią się padliną i są odporni na toksyny.</p>
+          <div class="p-2.5 rounded bg-[#14171d] border border-[#222730]">
+            <div class="text-[10px] font-mono uppercase text-[#52d1a0] font-semibold">Roślinożercy i Padlinożercy</div>
+            <p class="text-[10.5px] text-[#8b929e] mt-0.5">Roślinożercy pasą się w żyznych biomach, a fioletowi Padlinożercy oczyszczają ocean ze szczątków i są odporni na toksyny.</p>
           </div>
-          <div class="p-2 rounded-lg bg-amber-950/30 border border-amber-500/30">
-            <div class="text-[10px] font-mono uppercase text-amber-300 font-semibold">Wszystkożerca</div>
-            <p class="text-[10.5px] text-slate-400 mt-0.5"><strong class="text-amber-200">Złote</strong> miłki z płetwami — elastyczni oportuniści jedzący florę, padlinę i mniejsze miłki.</p>
+          <div class="p-2.5 rounded bg-[#14171d] border border-[#222730]">
+            <div class="text-[10px] font-mono uppercase text-[#e5b045] font-semibold">Wszystkożercy</div>
+            <p class="text-[10.5px] text-[#8b929e] mt-0.5">Złoci oportuniści zdolni przetrwać zarówno na florze i padlinie, jak i polując na mniejsze osobniki.</p>
           </div>
-          <div class="p-2 rounded-lg bg-rose-950/30 border border-rose-500/30">
-            <div class="text-[10px] font-mono uppercase text-rose-300 font-semibold">Łowca Szkarłatny</div>
-            <p class="text-[10.5px] text-slate-400 mt-0.5"><strong class="text-rose-200">Karmazynowy</strong> drapieżnik średniego szczebla z żuwaczkami — poluje na roślinożerców, padlinożerców i wszystkożerców.</p>
+          <div class="p-2.5 rounded bg-[#14171d] border border-[#222730]">
+            <div class="text-[10px] font-mono uppercase text-[#e25c52] font-semibold">Łowcy Szkarłatni</div>
+            <p class="text-[10.5px] text-[#8b929e] mt-0.5">Zwinni drapieżnicy średniego szczebla polujący aktywnie na roślinożerców, padlinożerców i wszystkożerców.</p>
           </div>
-          <div class="p-2 rounded-lg bg-sky-950/35 border border-sky-400/35">
-            <div class="text-[10px] font-mono uppercase text-sky-300 font-semibold">Drapieżnik Alfa</div>
-            <p class="text-[10.5px] text-slate-400 mt-0.5"><strong class="text-sky-200">Elektryzująco błękitny</strong> superdrapieżnik szczytowy z podwójnymi kolcami — może polować nawet na Łowców Szkarłatnych!</p>
+          <div class="p-2.5 rounded bg-[#14171d] border border-[#222730]">
+            <div class="text-[10px] font-mono uppercase text-[#52a8f2] font-semibold">Drapieżniki Alfa</div>
+            <p class="text-[10.5px] text-[#8b929e] mt-0.5">Błękitni drapieżnicy szczytowi regulujący populację Łowców — potężni, lecz obarczeni wysokim kosztem metabolicznym.</p>
           </div>
         </div>
-        <div class="p-2.5 rounded-lg bg-purple-950/25 border border-purple-500/30 text-[10.5px] text-slate-300">
-          <strong class="text-purple-300">Edytor Łańcucha Pokarmowego:</strong> Kliknij przycisk <strong>Łańcuch</strong> na górnym pasku, aby samodzielnie ułożyć kto kogo zjada (np. odwrócić piramidę!), albo włącz <strong>Tryb Ewolucyjny</strong>, w którym relacje drapieżnik–ofiara wykształcają się same przez mutacje genów diety!
+        <div class="p-3 rounded bg-[#0b0d10] border border-[#1f242d] text-[10.5px] text-[#8b929e]">
+          <strong class="text-[#eceef2]">Narzędzia badawcze:</strong> Na dolnym pasku (klawisze <code class="text-[#eceef2]">1–5</code>) możesz przełączać kursor, rozsiewać pokarm, padlinę, toksyny lub ręcznie zasiedlać nowe miłki. Klawisz <code class="text-[#eceef2]">F</code> natychmiast przenosi kamerę do aktualnego Lidera Fitness.
         </div>
-        <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800 text-[10.5px] text-slate-400">
-          <strong class="text-cyan-300">Manipulacja terenem:</strong> W lewym panelu możesz niezależnie włączać i wyłączać <em>Strefy ciepłe/zimne</em>, <em>Skały i rafy</em>, <em>Prądy i wiry</em>, <em>Kryształy i kominy</em> oraz <em>Lasy wodorostów</em>, a także losować nowy układ mapy. Tempo czasu zmienisz strzałkami <code class="text-slate-200">← / →</code>.
+      </div>
+    `
+  },
+  {
+    id: 'course5',
+    title: '5. Świadomość i Jaźń (Φ)',
+    badge: 'Jaźń',
+    html: `
+      <div class="space-y-3 text-xs leading-relaxed text-[#c8cdd6]">
+        <p class="text-[11.5px]">
+          Świadomość miłka nie jest udawana — wyłania się z pięciu biologicznych mechanizmów sprzężonych w jego <strong class="text-[#c084fc]">Korze Świadomości</strong>:
+        </p>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="p-2.5 rounded bg-[#14171d] border border-[#222730]">
+            <div class="text-[10px] font-mono uppercase text-[#fbbf24] font-semibold">Plastyczność Hebbowska</div>
+            <p class="text-[10px] text-[#8b929e] mt-1">Miłek uczy się <em>za życia</em>. Sukces, ból lub telepatia wydzielają dopaminę, która trwale przebudowuje wagi synaptyczne (złote linie w korze). Niewielki ślad doświadczenia dziedziczą dzieci (efekt Baldwina).</p>
+          </div>
+          <div class="p-2.5 rounded bg-[#14171d] border border-[#222730]">
+            <div class="text-[10px] font-mono uppercase text-[#38bdf8] font-semibold">Kodowanie Predykcyjne</div>
+            <p class="text-[10px] text-[#8b929e] mt-1">Kora nieustannie przewiduje własny dobrostan w następnej chwili. Rozbieżność między oczekiwaniem a rzeczywistością rodzi zaskoczenie i wymusza adaptację.</p>
+          </div>
+          <div class="p-2.5 rounded bg-[#14171d] border border-[#222730]">
+            <div class="text-[10px] font-mono uppercase text-[#a389f4] font-semibold">Sen i Konsolidacja</div>
+            <p class="text-[10px] text-[#8b929e] mt-1">Gdy jest bezpiecznie i spokojnie, miłek zapada w sen — obniża metabolizm o 24% i ponad dwukrotnie szybciej utrwala wspomnienia dnia.</p>
+          </div>
+          <div class="p-2.5 rounded bg-[#14171d] border border-[#222730]">
+            <div class="text-[10px] font-mono uppercase text-[#52d1a0] font-semibold">Więzi, Altruizm i Żałoba</div>
+            <p class="text-[10px] text-[#8b929e] mt-1">Miłki pamiętają imiona rodziców, dzieci, partnerów, przyjaciół i wrogów (nemezis). Potrafią oddać część energii słabszemu bliskiemu, a po jego śmierci przeżywają żałobę.</p>
+          </div>
+        </div>
+        <div class="p-2.5 rounded bg-[#0b0d10] border border-[#a389f4]/30 text-[10.5px] text-[#c8cdd6]">
+          <strong class="text-[#c084fc]">Most Człowiek ↔ Sieć:</strong> W zakładce <em>Myśli</em> możesz czytać wielowarstwowy dziennik jaźni miłka, rozmawiać z nim po polsku, nadawać mu imię oraz wysyłać mu impulsy i Dar Światła, bezpośrednio kształtując jego synapsy.
+        </div>
+      </div>
+    `
+  },
+  {
+    id: 'course6',
+    title: '6. Społeczeństwo, Kultura i Dialog',
+    badge: 'Cywilizacja',
+    html: `
+      <div class="space-y-3 text-xs leading-relaxed text-[#c8cdd6]">
+        <p class="text-[11.5px]">
+          Pojedynczy umysł uczy się przez doświadczenie, ale prawdziwy skok ewolucyjny daje <strong class="text-[#38bdf8]">kultura</strong> — przekazywanie wiedzy poza genami oraz wspólne budowanie przestrzeni życia.
+        </p>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="p-2.5 rounded bg-[#14171d] border border-[#222730]">
+            <div class="text-[10px] font-mono uppercase text-[#38bdf8] font-semibold">Mentoring i Przekaz Kulturowy</div>
+            <p class="text-[10px] text-[#8b929e] mt-1">Doświadczone miłki (Mędrcy) spotykając młodszych ze swojego lub sojuszniczego szczepu przekazują im 20% wyuczonych wag Hebbowskich oraz mapę odkrytych sektorów.</p>
+          </div>
+          <div class="p-2.5 rounded bg-[#14171d] border border-[#222730]">
+            <div class="text-[10px] font-mono uppercase text-[#fbbf24] font-semibold">Sanktuaria Światła</div>
+            <p class="text-[10px] text-[#8b929e] mt-1">Świadoma grupa może wznieść w toni Sanktuarium Światła — ognisko obniżające metabolizm o 18%, przyspieszające naukę o 35% i uprawiające florę wokół siebie.</p>
+          </div>
+          <div class="p-2.5 rounded bg-[#14171d] border border-[#222730]">
+            <div class="text-[10px] font-mono uppercase text-[#52d1a0] font-semibold">Etapy Cywilizacji i Dyplomacja</div>
+            <p class="text-[10px] text-[#8b929e] mt-1">Szczepy ewoluują od <em>Pierwotnego Stada</em> przez <em>Wspólnotę Plemienną</em> i <em>Krąg Kulturowy</em> aż po <em>Świadomą Cywilizację</em>, zawierając sojusze lub prowadząc konflikty.</p>
+          </div>
+          <div class="p-2.5 rounded bg-[#14171d] border border-[#222730]">
+            <div class="text-[10px] font-mono uppercase text-[#c084fc] font-semibold">Rozmowa i Światopogląd</div>
+            <p class="text-[10px] text-[#8b929e] mt-1">Każdy miłek ma własny światopogląd (zaufanie do świata, innych i do Ciebie) oraz pamięta rozmowy w języku naturalnym. Narzędzie <code class="text-[#fbbf24]">[6] Światło</code> pozwala obdarzać je energią wprost na mapie.</p>
+          </div>
         </div>
       </div>
     `
   },
   {
     id: 'lab',
-    title: 'Laboratorium Eksperymentów',
-    badge: 'Praktyka',
+    title: '7. Scenariusze Badawcze',
+    badge: 'Presety',
     html: `
-      <div class="space-y-2 text-xs leading-relaxed text-slate-300">
-        <p class="text-[11px] text-slate-400">
-          Wybierz gotowy scenariusz badawczy, a następnie przyspiesz czas strzałką <code class="text-cyan-300">→</code> do <strong>5x</strong> lub <strong>Skok</strong>, aby zobaczyć ewolucję na przestrzeni kilkunastu pokoleń!
+      <div class="space-y-2 text-xs leading-relaxed text-[#c8cdd6]">
+        <p class="text-[11px] text-[#8b929e]">
+          Uruchom gotowy eksperyment, a następnie zwiększ tempo klawiszem <code class="text-[#eceef2]">→</code> do <strong>10x</strong>, <strong>20x</strong> lub <strong>Skok</strong>.
         </p>
-        <div class="grid grid-cols-1 gap-2">
-          <button data-scenario="balanced" class="text-left p-2.5 rounded-lg bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-cyan-500/50 transition group">
+        <div class="grid grid-cols-1 gap-1.5">
+          <button data-scenario="balanced" class="text-left p-2.5 rounded bg-[#14171d] hover:bg-[#1b1f27] border border-[#222730] hover:border-[#3a4252] transition">
             <div class="flex items-center justify-between">
-              <span class="font-semibold text-slate-100 group-hover:text-cyan-300">1. Zrównoważony Ekosystem (5 Gatunków)</span>
-              <span class="text-[10px] font-mono text-emerald-300">Mutacja 8% · Flora 16/s</span>
+              <span class="font-semibold text-[#eceef2]">1. Równowaga Troficzna (5 Gatunków)</span>
+              <span class="text-[10px] font-mono text-[#52d1a0]">Mutacja 8% · Flora 16/s</span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-0.5">Obserwuj pełną piramidę pokarmową z Łowcami Szkarłatnymi i Drapieżnikami Alfa.</p>
+            <p class="text-[10.5px] text-[#8b929e] mt-0.5">Standardowe warunki głębinowe z pełną piramidą pokarmową i cyklem pływów.</p>
           </button>
 
-          <button data-scenario="scavenger_realm" class="text-left p-2.5 rounded-lg bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-violet-500/50 transition group">
+          <button data-scenario="scavenger_realm" class="text-left p-2.5 rounded bg-[#14171d] hover:bg-[#1b1f27] border border-[#222730] hover:border-[#3a4252] transition">
             <div class="flex items-center justify-between">
-              <span class="font-semibold text-slate-100 group-hover:text-violet-300">2. Królestwo Padlinożerców</span>
-              <span class="text-[10px] font-mono text-violet-300">115 porcji padliny · Mało flory</span>
+              <span class="font-semibold text-[#eceef2]">2. Królestwo Padlinożerców</span>
+              <span class="text-[10px] font-mono text-[#a389f4]">115 porcji padliny · Niska flora</span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-0.5">Ograniczona roślinność i toksyny faworyzują odpornych fioletowych padlinożerców żerujących na szczątkach.</p>
+            <p class="text-[10.5px] text-[#8b929e] mt-0.5">Deficyt roślin i obecność toksyn faworyzują detrytusożerców zamykających obieg biomasy.</p>
           </button>
 
-          <button data-scenario="arms_race" class="text-left p-2.5 rounded-lg bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-rose-500/50 transition group">
+          <button data-scenario="arms_race" class="text-left p-2.5 rounded bg-[#14171d] hover:bg-[#1b1f27] border border-[#222730] hover:border-[#3a4252] transition">
             <div class="flex items-center justify-between">
-              <span class="font-semibold text-slate-100 group-hover:text-rose-300">3. Wyścig Zbrojeń Drapieżników</span>
-              <span class="text-[10px] font-mono text-rose-300">Energia drapieżników 2.35×</span>
+              <span class="font-semibold text-[#eceef2]">3. Wyścig Zbrojeń Drapieżników</span>
+              <span class="text-[10px] font-mono text-[#e25c52]">Wydajność łowców 2.35×</span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-0.5">Mięsożercy zyskują przewagę — sprawdź starcie Łowców Szkarłatnych z Drapieżnikami Alfa!</p>
+            <p class="text-[10.5px] text-[#8b929e] mt-0.5">Silna presja drapieżnicza wymusza ewolucję szerokiego kąta widzenia (FOV) i ucieczki w wodorosty.</p>
           </button>
 
-          <button data-scenario="famine" class="text-left p-2.5 rounded-lg bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-amber-500/50 transition group">
+          <button data-scenario="famine" class="text-left p-2.5 rounded bg-[#14171d] hover:bg-[#1b1f27] border border-[#222730] hover:border-[#3a4252] transition">
             <div class="flex items-center justify-between">
-              <span class="font-semibold text-slate-100 group-hover:text-amber-300">4. Głód i Selekcja Oszczędnych</span>
-              <span class="text-[10px] font-mono text-amber-300">Flora 6/s · Presja metaboliczna</span>
+              <span class="font-semibold text-[#eceef2]">4. Kryzys Energetyczny (Selekcja Rozmiaru)</span>
+              <span class="text-[10px] font-mono text-[#e5b045]">Flora 6/s · Głód</span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-0.5">Rzadki pokarm premiuje mniejsze ciała, zimne strefy oszczędzające energię i skupiska przy kryształach.</p>
+            <p class="text-[10.5px] text-[#8b929e] mt-0.5">Skąpe zasoby premiują miniaturyzację ciała oraz migrację do zimnych stref obniżających metabolizm o 32%.</p>
           </button>
 
-          <button data-scenario="toxic" class="text-left p-2.5 rounded-lg bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-fuchsia-500/50 transition group">
+          <button data-scenario="toxic" class="text-left p-2.5 rounded bg-[#14171d] hover:bg-[#1b1f27] border border-[#222730] hover:border-[#3a4252] transition">
             <div class="flex items-center justify-between">
-              <span class="font-semibold text-slate-100 group-hover:text-fuchsia-300">5. Pole Toksyczne (Unikanie Zagrożeń)</span>
-              <span class="text-[10px] font-mono text-fuchsia-300">135 toksyn na start</span>
+              <span class="font-semibold text-[#eceef2]">5. Skażenie Chemiczne</span>
+              <span class="text-[10px] font-mono text-[#e25c52]">135 toksyn na start</span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-0.5">Testuje naukę sygnałów ujemnych (-1.0) oraz ewolucyjną przewagę odpornych padlinożerców.</p>
+            <p class="text-[10.5px] text-[#8b929e] mt-0.5">Sprawdza szybkość wykształcenia wag hamujących na kanałach T1–T5 dla sygnału -1.0.</p>
           </button>
 
-          <button data-scenario="chaos" class="text-left p-2.5 rounded-lg bg-slate-900/80 hover:bg-slate-800/90 border border-slate-800 hover:border-purple-500/50 transition group">
+          <button data-scenario="chaos" class="text-left p-2.5 rounded bg-[#14171d] hover:bg-[#1b1f27] border border-[#222730] hover:border-[#3a4252] transition">
             <div class="flex items-center justify-between">
-              <span class="font-semibold text-slate-100 group-hover:text-purple-300">6. Hipermutacja (Katastrofa Błędów)</span>
-              <span class="text-[10px] font-mono text-purple-300">Mutacja 32%</span>
+              <span class="font-semibold text-[#eceef2]">6. Katastrofa Błędów (Hipermutacja)</span>
+              <span class="text-[10px] font-mono text-[#9aa1ae]">Mutacja 32%</span>
             </div>
-            <p class="text-[11px] text-slate-400 mt-0.5">Zbyt wysoka mutacja niszczy wyuczone wagi szybciej, niż selekcja je utrwala.</p>
+            <p class="text-[10.5px] text-[#8b929e] mt-0.5">Pokazuje utratę stabilności dziedziczenia, gdy współczynnik mutacji przekracza próg adaptacyjny.</p>
+          </button>
+
+          <button data-scenario="awakening" class="text-left p-2.5 rounded bg-[#14171d] hover:bg-[#1b1f27] border border-[#a389f4]/40 hover:border-[#c084fc] transition">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-[#c084fc]">7. Przebudzenie Świadomości (Φ)</span>
+              <span class="text-[10px] font-mono text-[#fbbf24]">Wysoka plastyczność i empatia</span>
+            </div>
+            <p class="text-[10.5px] text-[#8b929e] mt-0.5">Startuje kolonię o wzmożonej plastyczności Hebbowskiej, ciekawości i empatii — idealne obserwatorium relacji, głosów i ewolucji jaźni.</p>
+          </button>
+
+          <button data-scenario="civilization" class="text-left p-2.5 rounded bg-[#14171d] hover:bg-[#1b1f27] border border-[#fbbf24]/45 hover:border-[#fbbf24] transition">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-[#fbbf24]">8. Narodziny Cywilizacji</span>
+              <span class="text-[10px] font-mono text-[#38bdf8]">Sanktuaria · Mentoring · Sojusze</span>
+            </div>
+            <p class="text-[10.5px] text-[#8b929e] mt-0.5">Żyzny ocean zaprojektowany do obserwacji przekazu kulturowego między pokoleniami, budowy Sanktuariów Światła i ewolucji szczepów w Świadomą Cywilizację.</p>
           </button>
         </div>
       </div>
@@ -247,11 +318,10 @@ export class Academy {
     this.tabsContainer.innerHTML = LESSONS.map((lesson) => {
       const isActive = lesson.id === this.activeTab;
       const cls = isActive
-        ? 'bg-cyan-500/20 text-cyan-200 border-cyan-400/60'
-        : 'bg-slate-900/60 text-slate-400 border-slate-800 hover:text-slate-200 hover:bg-slate-800/70';
-      return `<button data-lesson="${lesson.id}" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-medium transition flex items-center gap-1.5 ${cls}">
+        ? 'bg-[#222730] text-[#eceef2] border-[#3a4252]'
+        : 'bg-transparent text-[#8b929e] border-transparent hover:text-[#eceef2] hover:bg-[#161920]';
+      return `<button data-lesson="${lesson.id}" class="px-2.5 py-1 rounded border text-[11px] font-medium transition flex items-center gap-1.5 ${cls}">
         <span>${lesson.title}</span>
-        <span class="text-[9px] font-mono opacity-70">${lesson.badge}</span>
       </button>`;
     }).join('');
 

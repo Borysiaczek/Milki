@@ -3,464 +3,816 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ABYSSAL NEURO — Symulator Neuroewolucji i Sieci Neuronowych 2D</title>
+  <title>STWORKI // Obserwatorium Neuroewolucji 2D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
+    :root {
+      --bg-void: #080a0d;
+      --bg-panel: rgba(16, 18, 22, 0.94);
+      --bg-elevated: #171a20;
+      --bg-subtle: #13161b;
+      --border-hair: #242932;
+      --border-strong: #323844;
+      --text-main: #eceef2;
+      --text-muted: #8b929e;
+      --accent-moss: #52d1a0;
+      --accent-ochre: #e5b045;
+      --accent-coral: #e25c52;
+    }
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #07090e;
-      color: #e2e8f0;
-      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-void);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+    .font-mono, code {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .lab-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-hair);
+      backdrop-filter: blur(8px);
     }
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
-      background: rgba(30, 41, 59, 0.9);
-      height: 5px;
-      border-radius: 999px;
+      background: #232830;
+      height: 3px;
+      border-radius: 2px;
       outline: none;
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 13px;
-      height: 13px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
-      background: #22d3ee;
-      border: 2px solid #07090e;
-      box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+      background: #eceef2;
+      border: 2px solid #101216;
       cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+      background: #ffffff;
     }
     input[type="range"]::-moz-range-thumb {
-      width: 13px;
-      height: 13px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
-      background: #22d3ee;
-      border: 2px solid #07090e;
-      box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+      background: #eceef2;
+      border: 2px solid #101216;
       cursor: pointer;
     }
+    .lab-switch {
+      position: relative;
+      display: inline-block;
+      width: 28px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+    .lab-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .lab-switch-track {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #1f242d;
+      border: 1px solid #2e3440;
+      border-radius: 999px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .lab-switch-track::before {
+      position: absolute;
+      content: "";
+      height: 9px;
+      width: 9px;
+      left: 2px;
+      top: 2px;
+      background-color: #7d8594;
+      border-radius: 50%;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .lab-switch input:checked + .lab-switch-track {
+      background-color: rgba(82, 209, 160, 0.22);
+      border-color: rgba(82, 209, 160, 0.65);
+    }
+    .lab-switch input:checked + .lab-switch-track::before {
+      transform: translateX(13px);
+      background-color: #52d1a0;
+    }
     .slim-scroll::-webkit-scrollbar {
-      width: 5px;
+      width: 4px;
+      height: 4px;
     }
     .slim-scroll::-webkit-scrollbar-track {
       background: transparent;
     }
     .slim-scroll::-webkit-scrollbar-thumb {
-      background: rgba(51, 65, 85, 0.7);
-      border-radius: 999px;
+      background: #2b313c;
+      border-radius: 2px;
     }
   </style>
 </head>
 <body>
   <canvas id="sim-canvas" class="fixed inset-0 w-full h-full block"></canvas>
 
-  <header class="fixed top-3 left-1/2 -translate-x-1/2 z-30 pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#0b101b]/90 backdrop-blur-md border border-slate-800/80 shadow-[0_8px_32px_rgba(0,0,0,0.65)] whitespace-nowrap">
-    <div class="hidden 2xl:flex items-center gap-2 pr-2 border-r border-slate-800">
-      <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]"></span>
-      <span class="text-[11px] font-bold tracking-[0.14em] text-slate-100 uppercase">Abyssal Neuro</span>
-    </div>
-    <div class="flex items-center gap-2 text-[11px] font-mono">
-      <div class="flex flex-col leading-tight" title="Łączna liczba żywych miłków">
-        <span class="text-[8px] uppercase tracking-wider text-slate-500">Pop</span>
-        <span id="stat-pop" class="text-slate-100 font-semibold">0</span>
+  <header class="fixed top-0 inset-x-0 h-[38px] z-30 bg-[#0d0f13]/95 border-b border-[#222730] px-2.5 flex items-center justify-between gap-2 pointer-events-auto">
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="btn-toggle-left" class="w-6 h-6 rounded flex items-center justify-center text-[11px] font-mono text-[#8b929e] hover:text-[#eceef2] hover:bg-[#1a1e26] border border-transparent hover:border-[#2c323e] transition" title="Pokaż/ukryj lewy panel [">[</button>
+      <div class="flex items-center gap-2 pr-2.5 border-r border-[#222730]">
+        <span class="w-2 h-2 rounded-xs bg-[#52d1a0]"></span>
+        <span class="text-[11px] font-bold tracking-[0.08em] text-[#eceef2] uppercase">Stworki</span>
+        <span class="hidden sm:inline text-[10px] font-mono text-[#68707d]">LAB-04</span>
       </div>
-      <div class="flex flex-col leading-tight" title="Roślinożercy (szmaragdowi)">
-        <span class="text-[8px] uppercase tracking-wider text-emerald-500/80">Rośl</span>
-        <span id="stat-herb" class="text-emerald-300 font-semibold">0</span>
-      </div>
-      <div class="flex flex-col leading-tight" title="Padlinożercy (fioletowi) — żywią się padliną">
-        <span class="text-[8px] uppercase tracking-wider text-violet-400/80">Padl</span>
-        <span id="stat-scav" class="text-violet-300 font-semibold">0</span>
-      </div>
-      <div class="flex flex-col leading-tight" title="Wszystkożercy (złoci)">
-        <span class="text-[8px] uppercase tracking-wider text-amber-500/80">Wsz</span>
-        <span id="stat-omni" class="text-amber-300 font-semibold">0</span>
-      </div>
-      <div class="flex flex-col leading-tight" title="Łowcy Szkarłatni (czerwoni drapieżnicy)">
-        <span class="text-[8px] uppercase tracking-wider text-rose-500/80">Łowca</span>
-        <span id="stat-carn" class="text-rose-300 font-semibold">0</span>
-      </div>
-      <div class="flex flex-col leading-tight" title="Drapieżniki Alfa (błękitni superdrapieżnicy)">
-        <span class="text-[8px] uppercase tracking-wider text-sky-400/80">Alfa</span>
-        <span id="stat-apex" class="text-sky-300 font-semibold">0</span>
-      </div>
-      <div class="w-px h-5 bg-slate-800"></div>
-      <div class="flex flex-col leading-tight" title="Średnie pokolenie ewolucyjne populacji">
-        <span class="text-[8px] uppercase tracking-wider text-purple-400/80">Śr. Pok</span>
-        <span id="stat-avg-gen" class="text-purple-300 font-semibold">1.0</span>
-      </div>
-      <div class="flex flex-col leading-tight" title="Najwyższe osiągnięte pokolenie">
-        <span class="text-[8px] uppercase tracking-wider text-slate-500">Maks</span>
-        <span id="stat-max-gen" class="text-slate-200 font-semibold">1</span>
-      </div>
-      <div class="flex flex-col leading-tight" title="Liczba punktów pokarmu roślinnego">
-        <span class="text-[8px] uppercase tracking-wider text-slate-500">Flora</span>
-        <span id="stat-food" class="text-emerald-400 font-semibold">0</span>
-      </div>
-      <div class="hidden xl:flex flex-col leading-tight" title="Cykl środowiskowy: Rozkwit → Przypływ → Mrok">
-        <span class="text-[8px] uppercase tracking-wider text-slate-500">Cykl</span>
-        <span id="stat-phase" class="text-emerald-300 font-semibold">Rozkwit</span>
-      </div>
-      <div class="w-px h-5 bg-slate-800"></div>
-      <div class="flex flex-col leading-tight" title="Klatki na sekundę">
-        <span class="text-[8px] uppercase tracking-wider text-slate-500">FPS</span>
-        <span id="stat-fps" class="text-cyan-300 font-semibold">60</span>
+      <div class="hidden md:flex items-center gap-2 text-[10.5px] font-mono pl-0.5">
+        <span id="stat-clock" class="text-[#9aa1ae]">00:00</span>
+        <span class="text-[#2e3440]">/</span>
+        <span id="stat-phase" class="text-[#52d1a0] font-medium">Rozkwit</span>
       </div>
     </div>
-    <div class="w-px h-5 bg-slate-800"></div>
-    <button id="btn-open-chain" class="px-2 py-1 rounded-lg text-[10px] font-semibold tracking-wide bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-400/50 transition" title="Edytor drzewa i łańcucha pokarmowego (klawisz L)">
-      Łańcuch
-    </button>
-    <button id="btn-open-academy" class="px-2 py-1 rounded-lg text-[10px] font-semibold tracking-wide bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-400/50 shadow-[0_0_12px_rgba(34,211,238,0.2)] transition" title="Kursy o sieciach neuronowych i eksperymenty (klawisz H)">
-      Akademia AI
-    </button>
+
+    <div class="flex items-center gap-3 text-[11px] font-mono overflow-x-auto no-scrollbar py-0.5">
+      <div class="flex items-baseline gap-1" title="Łączna populacja">
+        <span class="text-[9px] uppercase text-[#6e7684]">Pop</span>
+        <span id="stat-pop" class="text-[#eceef2] font-semibold">0</span>
+      </div>
+      <div class="h-3 w-px bg-[#222730]"></div>
+      <div class="flex items-baseline gap-1" title="Roślinożercy">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#52d1a0] inline-block"></span>
+        <span class="hidden lg:inline text-[9px] uppercase text-[#6e7684]">Rośl</span>
+        <span id="stat-herb" class="text-[#eceef2]">0</span>
+      </div>
+      <div class="flex items-baseline gap-1" title="Padlinożercy">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#a389f4] inline-block"></span>
+        <span class="hidden lg:inline text-[9px] uppercase text-[#6e7684]">Padl</span>
+        <span id="stat-scav" class="text-[#eceef2]">0</span>
+      </div>
+      <div class="flex items-baseline gap-1" title="Wszystkożercy">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#e5b045] inline-block"></span>
+        <span class="hidden lg:inline text-[9px] uppercase text-[#6e7684]">Wsz</span>
+        <span id="stat-omni" class="text-[#eceef2]">0</span>
+      </div>
+      <div class="flex items-baseline gap-1" title="Łowcy Szkarłatni">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#e25c52] inline-block"></span>
+        <span class="hidden lg:inline text-[9px] uppercase text-[#6e7684]">Łowca</span>
+        <span id="stat-carn" class="text-[#eceef2]">0</span>
+      </div>
+      <div class="flex items-baseline gap-1" title="Drapieżniki Alfa">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#52a8f2] inline-block"></span>
+        <span class="hidden lg:inline text-[9px] uppercase text-[#6e7684]">Alfa</span>
+        <span id="stat-apex" class="text-[#eceef2]">0</span>
+      </div>
+      <div class="h-3 w-px bg-[#222730]"></div>
+      <div class="flex items-baseline gap-1" title="Średnie i najwyższe pokolenie">
+        <span class="text-[9px] uppercase text-[#6e7684]">Pok</span>
+        <span id="stat-avg-gen" class="text-[#eceef2]">1.0</span>
+        <span class="text-[#565e6b]">/</span>
+        <span id="stat-max-gen" class="text-[#e5b045] font-semibold">1</span>
+      </div>
+      <div class="h-3 w-px bg-[#222730]"></div>
+      <div class="flex items-baseline gap-1" title="Średni indeks zintegrowanej świadomości oceanu (Φ)">
+        <span class="text-[9px] uppercase text-[#a389f4]">Φ</span>
+        <span id="stat-phi" class="text-[#c084fc] font-semibold">25%</span>
+      </div>
+      <div class="hidden xl:flex items-baseline gap-1" title="Dostępna flora roślinna">
+        <span class="text-[9px] uppercase text-[#6e7684]">Flora</span>
+        <span id="stat-food" class="text-[#9aa1ae]">0</span>
+      </div>
+      <div class="hidden sm:flex items-baseline gap-1" title="Klatki na sekundę">
+        <span class="text-[9px] uppercase text-[#6e7684]">FPS</span>
+        <span id="stat-fps" class="text-[#8b929e]">60</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-find-conscious" class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium bg-[#171a20] hover:bg-[#20242c] text-[#c084fc] border border-[#a389f4]/40 transition" title="Zaznacz miłka o najwyższej świadomości Φ (klawisz C)">
+        <span>Świadomy</span>
+      </button>
+      <button id="btn-find-leader" class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded text-[10px] font-medium bg-[#171a20] hover:bg-[#20242c] text-[#d5d9e2] border border-[#2a303b] transition" title="Zaznacz miłka o najwyższym przystosowaniu (klawisz F)">
+        <span>Lider</span>
+      </button>
+      <button id="btn-open-chain" class="px-2 py-1 rounded text-[10px] font-medium bg-[#171a20] hover:bg-[#20242c] text-[#d5d9e2] border border-[#2a303b] transition" title="Edytor drzewa i łańcucha pokarmowego (klawisz L)">
+        Łańcuch
+      </button>
+      <button id="btn-open-academy" class="px-2.5 py-1 rounded text-[10px] font-semibold bg-[#eceef2] hover:bg-white text-[#0d0f13] transition" title="Kursy o sieciach neuronowych i gotowe scenariusze (klawisz H)">
+        Akademia AI
+      </button>
+      <button id="btn-toggle-right" class="w-6 h-6 rounded flex items-center justify-center text-[11px] font-mono text-[#8b929e] hover:text-[#eceef2] hover:bg-[#1a1e26] border border-transparent hover:border-[#2c323e] transition" title="Pokaż/ukryj prawy panel ]">]</button>
+    </div>
   </header>
 
-  <aside class="fixed top-3 left-3 z-20 w-60 max-h-[calc(100vh-24px)] overflow-y-auto slim-scroll flex flex-col gap-2.5 pointer-events-auto pr-0.5">
-    <div class="p-3 rounded-xl bg-[#0b101b]/88 backdrop-blur-md border border-slate-800/80 shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
-      <div class="flex items-center justify-between mb-2">
-        <span class="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400" title="Użyj strzałek ← / → aby zmieniać prędkość czasu">Skala Czasu <span class="text-slate-600 font-mono">←/→</span></span>
-        <button id="btn-reset-world" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-slate-200 border border-slate-700/70 transition" title="Wygeneruj ekosystem od nowa">Resetuj</button>
-      </div>
-      <div class="grid grid-cols-4 gap-1 mb-1">
-        <button data-speed="0" class="py-1 text-[10px] font-mono rounded border transition" title="Zatrzymaj symulację (Spacja)">Pauza</button>
-        <button data-speed="1" class="py-1 text-[10px] font-mono rounded border transition">1x</button>
-        <button data-speed="2" class="py-1 text-[10px] font-mono rounded border transition">2x</button>
-        <button data-speed="5" class="py-1 text-[10px] font-mono rounded border transition">5x</button>
-      </div>
-      <div class="grid grid-cols-3 gap-1">
-        <button data-speed="10" class="py-1 text-[10px] font-mono rounded border transition">10x</button>
-        <button data-speed="20" class="py-1 text-[10px] font-mono rounded border transition">20x</button>
-        <button data-speed="warp" class="py-1 text-[10px] font-mono rounded border transition" title="30 kroków fizyki na klatkę — turbo ewolucja">Skok</button>
+  <aside id="left-dock" class="fixed top-[46px] bottom-[38px] left-2 z-20 w-[258px] flex flex-col gap-2 pointer-events-auto">
+    <div class="lab-panel rounded-md flex-1 min-h-0 flex flex-col overflow-hidden">
+      <div class="grid grid-cols-2 border-b border-[#222730] bg-[#0d0f13]/60 p-1 gap-1 shrink-0">
+        <button data-left-tab="sim" class="py-1 rounded text-[10.5px] font-semibold transition bg-[#1e232b] text-[#eceef2]">Symulacja</button>
+        <button data-left-tab="env" class="py-1 rounded text-[10.5px] font-medium transition text-[#8b929e] hover:text-[#eceef2]">Społeczeństwo i Mapa</button>
       </div>
 
-      <div class="mt-3 space-y-2">
-        <div title="Prawdopodobieństwo zmiany wagi synaptycznej szumem Gaussa przy rozmnażaniu">
-          <div class="flex justify-between text-[11px] mb-1">
-            <span class="text-slate-400">Współczynnik mutacji</span>
-            <span id="val-mutation" class="font-mono text-cyan-300">8%</span>
+      <div id="left-tab-sim" class="p-2.5 overflow-y-auto slim-scroll space-y-3 flex-1">
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#8b929e]">Tempo <span class="font-mono text-[#59606d]">←/→</span></span>
+            <button id="btn-reset-world" class="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-[#171a20] hover:bg-[#222730] text-[#9aa1ae] hover:text-[#eceef2] border border-[#282e38] transition">Resetuj</button>
           </div>
-          <input id="slider-mutation" type="range" min="0.01" max="0.35" step="0.01" value="0.08" class="w-full" />
+          <div class="grid grid-cols-4 gap-1 mb-1">
+            <button data-speed="0" class="py-1 text-[10px] font-mono rounded border transition">Pauza</button>
+            <button data-speed="1" class="py-1 text-[10px] font-mono rounded border transition">1x</button>
+            <button data-speed="2" class="py-1 text-[10px] font-mono rounded border transition">2x</button>
+            <button data-speed="5" class="py-1 text-[10px] font-mono rounded border transition">5x</button>
+          </div>
+          <div class="grid grid-cols-3 gap-1">
+            <button data-speed="10" class="py-1 text-[10px] font-mono rounded border transition">10x</button>
+            <button data-speed="20" class="py-1 text-[10px] font-mono rounded border transition">20x</button>
+            <button data-speed="warp" class="py-1 text-[10px] font-mono rounded border transition" title="30 kroków fizyki na klatkę">Skok</button>
+          </div>
         </div>
 
-        <div title="Liczba nowych punktów pokarmu pojawiających się na sekundę">
-          <div class="flex justify-between text-[11px] mb-1">
-            <span class="text-slate-400">Wzrost flory</span>
-            <span id="val-food" class="font-mono text-emerald-300">16/s</span>
+        <div class="pt-2.5 border-t border-[#1e222a] space-y-2.5">
+          <div>
+            <div class="flex justify-between text-[10.5px] mb-1">
+              <span class="text-[#9aa1ae]">Współczynnik mutacji</span>
+              <span id="val-mutation" class="font-mono text-[#eceef2]">8%</span>
+            </div>
+            <input id="slider-mutation" type="range" min="0.01" max="0.35" step="0.01" value="0.08" class="w-full" />
           </div>
-          <input id="slider-food" type="range" min="2" max="40" step="1" value="16" class="w-full" />
+
+          <div>
+            <div class="flex justify-between text-[10.5px] mb-1">
+              <span class="text-[#9aa1ae]">Wzrost flory</span>
+              <span id="val-food" class="font-mono text-[#eceef2]">16/s</span>
+            </div>
+            <input id="slider-food" type="range" min="2" max="40" step="1" value="16" class="w-full" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[10.5px] mb-1">
+              <span class="text-[#9aa1ae]">Wydajność drapieżników</span>
+              <span id="val-carn" class="font-mono text-[#eceef2]">1.45×</span>
+            </div>
+            <input id="slider-carn" type="range" min="0.5" max="3.0" step="0.05" value="1.45" class="w-full" />
+          </div>
         </div>
 
-        <div title="Mnożnik energii odzyskiwanej przez drapieżniki podczas polowania">
-          <div class="flex justify-between text-[11px] mb-1">
-            <span class="text-slate-400">Energia drapieżników</span>
-            <span id="val-carn" class="font-mono text-rose-300">1.45×</span>
+        <div class="pt-2.5 border-t border-[#1e222a] space-y-2 text-[11px]">
+          <div class="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#8b929e]">Warstwy Diagnostyczne</div>
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="text-[#c8cdd6]">Aury świadomości i głosy</span>
+            <span class="lab-switch"><input id="toggle-consciousness" type="checkbox" checked /><span class="lab-switch-track"></span></span>
+          </label>
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="text-[#c8cdd6]">Terytoria i znaki populacji</span>
+            <span class="lab-switch"><input id="toggle-populations" type="checkbox" checked /><span class="lab-switch-track"></span></span>
+          </label>
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="text-[#c8cdd6]">Promienie wzroku (wszystkie)</span>
+            <span class="lab-switch"><input id="toggle-sensors" type="checkbox" /><span class="lab-switch-track"></span></span>
+          </label>
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="text-[#c8cdd6]">Siatka przestrzenna 80px</span>
+            <span class="lab-switch"><input id="toggle-grid" type="checkbox" /><span class="lab-switch-track"></span></span>
+          </label>
+        </div>
+
+        <div class="pt-2.5 border-t border-[#1e222a]">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#8b929e]">Weterani (Elitaryzm)</span>
+            <button id="btn-find-oldest" class="text-[9px] font-mono text-[#9aa1ae] hover:text-[#eceef2] underline decoration-[#3a414e]">Najstarszy żywy</button>
           </div>
-          <input id="slider-carn" type="range" min="0.5" max="3.0" step="0.05" value="1.45" class="w-full" />
+          <div id="hof-list" class="space-y-1"></div>
         </div>
       </div>
 
-      <div class="mt-3 pt-2.5 border-t border-slate-800/80 space-y-1.5 text-[11px]">
+      <div id="left-tab-env" class="hidden p-2.5 overflow-y-auto slim-scroll space-y-3 flex-1">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#8b929e]"> Elementy Mapy</span>
+            <button id="btn-regen-terrain" class="text-[9.5px] font-mono px-2 py-0.5 rounded bg-[#171a20] hover:bg-[#222730] text-[#d5d9e2] border border-[#2a303b] transition">Losuj mapę</button>
+          </div>
+          <div class="space-y-2 text-[11px]">
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="text-[#c8cdd6]">Strefy ciepłe i zimne</span>
+              <span class="lab-switch"><input id="toggle-terrain-thermal" type="checkbox" checked /><span class="lab-switch-track"></span></span>
+            </label>
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="text-[#c8cdd6]">Skały i rafy głębinowe</span>
+              <span class="lab-switch"><input id="toggle-terrain-obstacles" type="checkbox" checked /><span class="lab-switch-track"></span></span>
+            </label>
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="text-[#c8cdd6]">Prądy morskie i wiry</span>
+              <span class="lab-switch"><input id="toggle-terrain-currents" type="checkbox" checked /><span class="lab-switch-track"></span></span>
+            </label>
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="text-[#c8cdd6]">Kryształy i kominy</span>
+              <span class="lab-switch"><input id="toggle-terrain-crystals" type="checkbox" checked /><span class="lab-switch-track"></span></span>
+            </label>
+            <label class="flex items-center justify-between cursor-pointer">
+              <span class="text-[#c8cdd6]">Lasy wodorostów</span>
+              <span class="lab-switch"><input id="toggle-terrain-kelp" type="checkbox" checked /><span class="lab-switch-track"></span></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="pt-2.5 border-t border-[#1e222a]">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#8b929e]">Cywilizacja i Szczepy</span>
+            <span class="text-[9px] font-mono text-[#68707d]">Kliknij</span>
+          </div>
+          <div id="society-summary" class="mb-1.5 px-2 py-1 rounded bg-[#14171d] border border-[#222730] text-[9px] font-mono text-[#9aa1ae]">Sanktuaria: 0 · Sojusze: 0 · Nauki: 0</div>
+          <div id="population-list" class="space-y-1"></div>
+        </div>
+
+        <div class="pt-2.5 border-t border-[#1e222a]">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#8b929e]">Sanktuaria i Dyplomacja</span>
+            <span class="text-[9px] font-mono text-[#fbbf24]">Ogniska</span>
+          </div>
+          <div id="society-sanctuaries" class="space-y-1"></div>
+        </div>
+
+        <div class="pt-2.5 border-t border-[#1e222a]">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#8b929e]">Dominujące Dynastie (P1)</span>
+            <span class="text-[9px] font-mono text-[#68707d]">Żyjący</span>
+          </div>
+          <div id="dynasty-list" class="space-y-1"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lab-panel rounded-md p-2 shrink-0 space-y-2">
+      <div>
         <div class="flex items-center justify-between mb-1">
-          <span class="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-slate-400">Manipulacja Terenem</span>
-          <button id="btn-regen-terrain" class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-700/70 transition" title="Wylosuj nowy układ mapy bez resetowania miłków">Losuj mapę</button>
+          <div class="flex items-center gap-1">
+            <button id="btn-chart-pop" class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-[#222730] text-[#eceef2] border border-[#343b48] transition">Populacja</button>
+            <button id="btn-chart-traits" class="px-1.5 py-0.5 rounded text-[9px] font-mono text-[#8b929e] hover:text-[#eceef2] border border-transparent transition">Cechy</button>
+            <button id="btn-chart-mind" class="px-1.5 py-0.5 rounded text-[9px] font-mono text-[#8b929e] hover:text-[#eceef2] border border-transparent transition">Świad.</button>
+          </div>
+          <div id="chart-legend" class="flex items-center gap-1.5 text-[8.5px] font-mono">
+            <span class="text-[#52d1a0]">Rośl</span>
+            <span class="text-[#a389f4]">Padl</span>
+            <span class="text-[#e25c52]">Łow</span>
+            <span class="text-[#52a8f2]">Alfa</span>
+          </div>
         </div>
-        <label class="flex items-center justify-between cursor-pointer" title="Włącza/wyłącza strefy ciepłe (+25% ruchu) i zimne (-32% kosztu)">
-          <span class="text-orange-200">Strefy ciepłe i zimne</span>
-          <input id="toggle-terrain-thermal" type="checkbox" checked class="accent-orange-400 w-3.5 h-3.5 rounded cursor-pointer" />
-        </label>
-        <label class="flex items-center justify-between cursor-pointer" title="Włącza/wyłącza skały i rafy głębinowe">
-          <span class="text-slate-300">Skały i rafy</span>
-          <input id="toggle-terrain-obstacles" type="checkbox" checked class="accent-cyan-400 w-3.5 h-3.5 rounded cursor-pointer" />
-        </label>
-        <label class="flex items-center justify-between cursor-pointer" title="Włącza/wyłącza prądy morskie oraz wiry głębinowe">
-          <span class="text-sky-300">Prądy i wiry</span>
-          <input id="toggle-terrain-currents" type="checkbox" checked class="accent-sky-400 w-3.5 h-3.5 rounded cursor-pointer" />
-        </label>
-        <label class="flex items-center justify-between cursor-pointer" title="Włącza/wyłącza kryształy energetyczne i kominy hydrotermalne">
-          <span class="text-purple-300">Kryształy i kominy</span>
-          <input id="toggle-terrain-crystals" type="checkbox" checked class="accent-purple-400 w-3.5 h-3.5 rounded cursor-pointer" />
-        </label>
-        <label class="flex items-center justify-between cursor-pointer" title="Włącza/wyłącza kołyszące się lasy wodorostów">
-          <span class="text-emerald-300">Lasy wodorostów</span>
-          <input id="toggle-terrain-kelp" type="checkbox" checked class="accent-emerald-400 w-3.5 h-3.5 rounded cursor-pointer" />
-        </label>
+        <canvas id="sparkline-canvas" width="238" height="54" class="w-full h-[54px] rounded-xs bg-[#0b0d10] border border-[#1d2129] block"></canvas>
+        <div id="stat-evo-morph" class="mt-1 text-[8.5px] font-mono text-[#8b929e] flex justify-between">
+          <span>Śr: 10.0px · 120px · 90°</span>
+        </div>
+        <div id="stat-evo-repro" class="text-[8.5px] font-mono text-[#68707d]">Narodziny: 0 (Krzyż. 0%) · Padlina: 0</div>
       </div>
 
-      <div class="mt-3 pt-2.5 border-t border-slate-800/80 space-y-1.5 text-[11px]">
-        <div class="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-slate-400 mb-1">Narzędzia i Widok</div>
-        <label class="flex items-center justify-between cursor-pointer">
-          <span class="text-slate-300">Pokaż wszystkie sensory</span>
-          <input id="toggle-sensors" type="checkbox" class="accent-cyan-400 w-3.5 h-3.5 rounded cursor-pointer" />
-        </label>
-        <label class="flex items-center justify-between cursor-pointer">
-          <span class="text-slate-300">Pokaż siatkę przestrzenną</span>
-          <input id="toggle-grid" type="checkbox" class="accent-cyan-400 w-3.5 h-3.5 rounded cursor-pointer" />
-        </label>
-        <label class="flex items-center justify-between cursor-pointer">
-          <span class="text-emerald-300">Pędzel: Pokarm</span>
-          <input id="toggle-food-brush" type="checkbox" class="accent-emerald-400 w-3.5 h-3.5 rounded cursor-pointer" />
-        </label>
-        <label class="flex items-center justify-between cursor-pointer">
-          <span class="text-violet-300">Pędzel: Padlina</span>
-          <input id="toggle-carrion-brush" type="checkbox" class="accent-violet-400 w-3.5 h-3.5 rounded cursor-pointer" />
-        </label>
-        <label class="flex items-center justify-between cursor-pointer">
-          <span class="text-fuchsia-300">Pędzel: Toksyny</span>
-          <input id="toggle-poison-brush" type="checkbox" class="accent-fuchsia-400 w-3.5 h-3.5 rounded cursor-pointer" />
-        </label>
-      </div>
-    </div>
-
-    <div class="p-3 rounded-xl bg-[#0b101b]/88 backdrop-blur-md border border-slate-800/80 shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
-      <div class="flex items-center justify-between mb-1.5">
-        <div class="flex items-center gap-1">
-          <button id="btn-chart-pop" class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-cyan-500/20 text-cyan-200 border border-cyan-400/50 transition">Populacja</button>
-          <button id="btn-chart-traits" class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-slate-900/70 text-slate-400 border border-slate-800 hover:text-slate-200 transition">Cechy</button>
+      <div class="pt-1.5 border-t border-[#1e222a]">
+        <div class="flex items-center justify-between text-[8.5px] font-mono text-[#6e7684] mb-1">
+          <span>MAPA OCEANU (3000×2000)</span>
+          <span id="stat-zoom-label">0.72×</span>
         </div>
-        <div id="chart-legend" class="flex items-center gap-1 text-[8.5px] font-mono">
-          <span class="text-teal-300">Rośl</span>
-          <span class="text-violet-300">Padl</span>
-          <span class="text-rose-300">Łow</span>
-          <span class="text-sky-300">Alfa</span>
-        </div>
+        <canvas id="minimap-canvas" width="238" height="112" class="w-full h-[112px] rounded-xs bg-[#090b0e] border border-[#1f242d] block cursor-pointer" title="Kliknij lub przeciągnij, aby przenieść kamerę"></canvas>
       </div>
-      <canvas id="sparkline-canvas" width="216" height="62" class="w-full h-[62px] rounded bg-slate-950/60 border border-slate-800/70"></canvas>
-      <div id="stat-evo-morph" class="mt-1.5 text-[9px] font-mono text-slate-400 text-center">Śr. rozm. 10.0px · Zasięg 120px · FOV 90°</div>
-      <div id="stat-evo-repro" class="mt-0.5 text-[9px] font-mono text-cyan-300/80 text-center">Narodziny: 0 (Krzyżowanie 0%)</div>
-    </div>
-
-    <div class="p-3 rounded-xl bg-[#0b101b]/88 backdrop-blur-md border border-slate-800/80 shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
-      <div class="flex items-center justify-between mb-1.5">
-        <span class="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">Galeria Sław (Top 3)</span>
-        <span class="text-[9px] font-mono text-slate-500">Elitaryzm</span>
-      </div>
-      <div id="hof-list" class="space-y-1"></div>
     </div>
   </aside>
 
-  <aside id="inspector-panel" class="fixed top-3 right-3 z-20 w-[276px] max-h-[calc(100vh-24px)] overflow-y-auto slim-scroll p-3 rounded-xl bg-[#0b101b]/90 backdrop-blur-md border border-slate-800/80 shadow-[0_8px_32px_rgba(0,0,0,0.65)] pointer-events-auto">
-    <div id="inspector-empty" class="py-4 text-center">
-      <div class="w-9 h-9 mx-auto mb-2.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 flex items-center justify-center">
-        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400/80"></span>
+  <aside id="inspector-panel" class="fixed top-[46px] bottom-[38px] right-2 z-20 w-[332px] lab-panel rounded-md flex flex-col overflow-hidden pointer-events-auto">
+    <div id="inspector-empty" class="p-5 my-auto text-center">
+      <div class="w-10 h-10 mx-auto mb-3 rounded-md border border-[#a389f4]/40 bg-[#14171d] flex items-center justify-center font-mono text-xs text-[#c084fc]">
+        Φ·AI
       </div>
-      <div class="text-xs font-semibold text-slate-200">Inspektor Mózgu Neuronowego</div>
-      <p class="mt-1.5 text-[11px] text-slate-400 leading-relaxed px-2">
-        Kliknij dowolnego miłka, aby na żywo obejrzeć jego sieć <strong class="text-cyan-300">MLP 14→10→3</strong>, <strong class="text-purple-300">Kod DNA wag</strong> oraz decyzje AI.
+      <div class="text-xs font-semibold text-[#eceef2]">Skaner Jaźni, Myśli i Społeczeństwa</div>
+      <p class="mt-1.5 text-[11px] text-[#8b929e] leading-relaxed">
+        Kliknij dowolnego miłka w oceanie, aby czytać jego wielowarstwowy strumień myśli, rozmawiać z nim po polsku oraz badać jego dwa mózgi i 497 genów DNA.
       </p>
-      <div class="mt-3 pt-2.5 border-t border-slate-800/70 text-[10px] text-slate-500 font-mono space-y-1">
-        <div>Przeciągnij: Przesuń &middot; Kółko: Przybliż</div>
-        <div>← / →: Tempo &middot; L: Łańcuch &middot; H: Akademia</div>
+      <div class="mt-3.5 flex items-center justify-center gap-1.5">
+        <button id="btn-empty-leader" class="px-2.5 py-1.5 rounded text-[10.5px] font-medium bg-[#1b1f27] hover:bg-[#252b36] text-[#eceef2] border border-[#2d3440] transition">
+          Pokaż Lidera [F]
+        </button>
+        <button id="btn-import-dna-empty" class="px-2.5 py-1.5 rounded text-[10.5px] font-medium bg-[#14171d] hover:bg-[#1e232c] text-[#9aa1ae] hover:text-[#eceef2] border border-[#242932] transition">
+          Wklej DNA
+        </button>
+      </div>
+      <div class="mt-4 pt-3 border-t border-[#1e222a] text-[9.5px] text-[#68707d] font-mono space-y-1">
+        <div>Klawisze 1–6: Narzędzia &middot; ←/→: Tempo &middot; C: Świadomy</div>
+        <div>Spacja: Pauza &middot; L: Łańcuch &middot; H: Akademia</div>
       </div>
     </div>
 
-    <div id="inspector-content" class="hidden">
-      <div class="pb-2 border-b border-slate-800/80 space-y-1.5">
-        <div class="flex items-center justify-between gap-2">
-          <span id="insp-id" class="text-xs font-mono font-bold text-slate-100 truncate">Bąbel #1</span>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span id="insp-status" class="text-[10px] font-mono text-emerald-400">ŻYJE</span>
-            <button id="btn-close-inspector" class="text-slate-400 hover:text-slate-100 text-xs px-1.5 py-0.5 rounded hover:bg-slate-800 transition" title="Zamknij inspektora">&times;</button>
+    <div id="inspector-content" class="hidden flex-1 min-h-0 flex flex-col">
+      <div class="p-2.5 border-b border-[#222730] bg-[#0d0f13]/50 shrink-0">
+        <div class="flex items-start gap-2.5">
+          <canvas id="portrait-canvas" width="46" height="46" class="w-[46px] h-[46px] rounded bg-[#090b0e] border border-[#242932] shrink-0"></canvas>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <div class="flex items-center gap-1 min-w-0">
+                <span id="insp-id" class="text-xs font-mono font-bold text-[#eceef2] truncate">Bąbel #1</span>
+                <button id="btn-rename-creature" class="text-[9.5px] font-mono text-[#8b929e] hover:text-[#eceef2] px-1 rounded hover:bg-[#1f242d] transition shrink-0" title="Nadaj nowe imię">✎</button>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="insp-status" class="text-[9.5px] font-mono text-[#52d1a0]">ŻYJE</span>
+                <button id="btn-close-inspector" class="text-[#8b929e] hover:text-[#eceef2] text-xs px-1 rounded hover:bg-[#1f242d] transition" title="Zamknij">&times;</button>
+              </div>
+            </div>
+            <div class="flex items-center flex-wrap gap-1 mt-1">
+              <span id="insp-diet" class="inline-block px-1.5 py-0.5 rounded-xs text-[9px] font-semibold uppercase">Roślinożerca</span>
+              <span id="insp-population" class="inline-block px-1.5 py-0.5 rounded-xs text-[9px] font-medium bg-[#181c23] border border-[#282e38] text-[#d5d9e2]">—</span>
+              <span id="insp-emotion" class="inline-block px-1.5 py-0.5 rounded-xs text-[9px] font-semibold border border-[#2a303b] bg-[#14171d] text-[#7ee2ba]">Spokój</span>
+              <span id="insp-phi-badge" class="inline-block px-1.5 py-0.5 rounded-xs text-[9px] font-mono font-semibold bg-[#a389f4]/15 border border-[#a389f4]/40 text-[#c084fc]" title="Indeks Zintegrowanej Świadomości Φ">Φ 25%</span>
+            </div>
+            <div id="insp-archetype" class="text-[9.5px] text-[#9aa1ae] truncate mt-0.5">Wędrowiec</div>
           </div>
         </div>
-        <div class="flex items-center justify-between gap-1.5">
-          <span id="insp-diet" class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold uppercase">Roślinożerca</span>
-          <span id="insp-archetype" class="text-[9.5px] font-medium text-cyan-200/90 truncate">Głębinowy Wędrowiec</span>
-        </div>
-        <div id="insp-parent" class="text-[9px] font-mono text-slate-400 truncate">Rodzic: Pierwsze pokolenie</div>
-        <div id="insp-founder" class="text-[8.5px] font-mono text-purple-300/80 truncate">Pra-przodek (P1): —</div>
-      </div>
 
-      <div class="grid grid-cols-3 gap-1.5 my-2 text-center">
-        <div class="p-1.5 rounded-lg bg-slate-900/70 border border-slate-800/70">
-          <div class="text-[8px] uppercase tracking-wider text-slate-500">Pokolenie</div>
-          <div id="insp-gen" class="text-xs font-mono font-semibold text-purple-300">P1</div>
-        </div>
-        <div class="p-1.5 rounded-lg bg-slate-900/70 border border-slate-800/70">
-          <div class="text-[8px] uppercase tracking-wider text-slate-500">Wiek</div>
-          <div id="insp-age" class="text-xs font-mono font-semibold text-slate-200">0.0s</div>
-        </div>
-        <div class="p-1.5 rounded-lg bg-slate-900/70 border border-slate-800/70">
-          <div class="text-[8px] uppercase tracking-wider text-slate-500">Potomstwo</div>
-          <div id="insp-children" class="text-xs font-mono font-semibold text-cyan-300">0</div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-3 gap-1.5 mb-2 text-center">
-        <div class="py-1 px-1 rounded bg-slate-950/60 border border-slate-800/60">
-          <div class="text-[7.5px] uppercase text-slate-500">Posiłki</div>
-          <div id="insp-food-eaten" class="text-[11px] font-mono text-emerald-300 font-semibold">0</div>
-        </div>
-        <div class="py-1 px-1 rounded bg-slate-950/60 border border-slate-800/60">
-          <div class="text-[7.5px] uppercase text-slate-500">Ofiary</div>
-          <div id="insp-kills" class="text-[11px] font-mono text-rose-300 font-semibold">0</div>
-        </div>
-        <div class="py-1 px-1 rounded bg-slate-950/60 border border-slate-800/60">
-          <div class="text-[7.5px] uppercase text-slate-500">Dystans</div>
-          <div id="insp-dist" class="text-[11px] font-mono text-sky-300 font-semibold">0m</div>
-        </div>
-      </div>
-
-      <div class="mb-2 p-2 rounded-lg bg-slate-900/65 border border-slate-800/75 space-y-1 text-[9.5px] font-mono">
-        <div class="flex items-center justify-between border-b border-slate-800/70 pb-1">
-          <span class="text-slate-400">Przystosowanie (Fitness)</span>
-          <span id="insp-fitness" class="text-amber-300 font-bold">0</span>
-        </div>
-        <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[9px]">
-          <div class="flex justify-between"><span class="text-slate-500">Mutacje:</span><span id="insp-mutations" class="text-purple-300">0 (+0)</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Spalanie:</span><span id="insp-burn" class="text-rose-300">-0.0 E/s</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Zebrane:</span><span id="insp-gained" class="text-emerald-300">+0 E</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Sprint:</span><span id="insp-sprint-pct" class="text-cyan-300">0%</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Maks. V:</span><span id="insp-max-speed" class="text-sky-300">0 px/s</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Toksyny:</span><span id="insp-toxins" class="text-fuchsia-300">0</span></div>
-        </div>
-      </div>
-
-      <div class="mb-2">
-        <div class="flex justify-between text-[10px] font-mono mb-1">
-          <span class="text-slate-400 uppercase tracking-wider">Energia</span>
-          <span id="insp-energy-text" class="text-slate-200">0 / 0</span>
-        </div>
-        <div class="w-full h-2 rounded-full bg-slate-900 border border-slate-800 overflow-hidden">
-          <div id="insp-energy-bar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 transition-all duration-75" style="width: 50%"></div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-x-2.5 gap-y-1.5 mb-2 px-0.5 text-[8.5px] font-mono text-slate-400" title="Biała kreska oznacza średnią całej populacji">
-        <div>
-          <div class="flex justify-between"><span>Rozm.</span><span id="val-size" class="text-slate-200">10.0</span></div>
-          <div class="relative w-full h-1.5 rounded-full bg-slate-800 mt-0.5">
-            <div id="bar-size" class="h-full rounded-full bg-cyan-400" style="width:50%"></div>
-            <div id="avg-size" class="absolute top-[-1px] w-[2px] h-[8px] bg-white/90 rounded-full" style="left:50%"></div>
+        <div class="grid grid-cols-4 gap-1 mt-2 text-center">
+          <div class="py-1 rounded-xs bg-[#14171d] border border-[#20252e]">
+            <div class="text-[7.5px] uppercase text-[#6e7684]">Pokol.</div>
+            <div id="insp-gen" class="text-[11px] font-mono font-semibold text-[#eceef2]">P1</div>
+          </div>
+          <div class="py-1 rounded-xs bg-[#14171d] border border-[#20252e]">
+            <div class="text-[7.5px] uppercase text-[#6e7684]">Wiek</div>
+            <div id="insp-age" class="text-[11px] font-mono font-semibold text-[#eceef2]">0.0s</div>
+          </div>
+          <div class="py-1 rounded-xs bg-[#14171d] border border-[#20252e]">
+            <div class="text-[7.5px] uppercase text-[#6e7684]">Dzieci</div>
+            <div id="insp-children" class="text-[11px] font-mono font-semibold text-[#eceef2]">0</div>
+          </div>
+          <div class="py-1 rounded-xs bg-[#14171d] border border-[#20252e]" title="Indeks przystosowania ewolucyjnego">
+            <div class="text-[7.5px] uppercase text-[#6e7684]">Fitness</div>
+            <div id="insp-fitness" class="text-[10.5px] font-mono font-semibold text-[#e5b045]">0</div>
           </div>
         </div>
-        <div>
-          <div class="flex justify-between"><span>Zasięg</span><span id="val-range" class="text-slate-200">120</span></div>
-          <div class="relative w-full h-1.5 rounded-full bg-slate-800 mt-0.5">
-            <div id="bar-range" class="h-full rounded-full bg-emerald-400" style="width:50%"></div>
-            <div id="avg-range" class="absolute top-[-1px] w-[2px] h-[8px] bg-white/90 rounded-full" style="left:50%"></div>
+
+        <div class="mt-2">
+          <div class="flex justify-between text-[9.5px] font-mono mb-0.5">
+            <span class="text-[#8b929e]">ENERGIA</span>
+            <span id="insp-energy-text" class="text-[#eceef2]">0 / 0</span>
           </div>
-        </div>
-        <div>
-          <div class="flex justify-between"><span>FOV</span><span id="val-fov" class="text-slate-200">90°</span></div>
-          <div class="relative w-full h-1.5 rounded-full bg-slate-800 mt-0.5">
-            <div id="bar-fov" class="h-full rounded-full bg-purple-400" style="width:50%"></div>
-            <div id="avg-fov" class="absolute top-[-1px] w-[2px] h-[8px] bg-white/90 rounded-full" style="left:50%"></div>
-          </div>
-        </div>
-        <div>
-          <div class="flex justify-between"><span>Zegar</span><span id="val-clock" class="text-slate-200">3.5</span></div>
-          <div class="relative w-full h-1.5 rounded-full bg-slate-800 mt-0.5">
-            <div id="bar-clock" class="h-full rounded-full bg-amber-400" style="width:50%"></div>
-            <div id="avg-clock" class="absolute top-[-1px] w-[2px] h-[8px] bg-white/90 rounded-full" style="left:50%"></div>
+          <div class="w-full h-1.5 rounded-xs bg-[#181c23] overflow-hidden">
+            <div id="insp-energy-bar" class="h-full bg-[#52d1a0] transition-all duration-75" style="width: 50%"></div>
           </div>
         </div>
       </div>
 
-      <div id="insp-morph" class="text-[9px] font-mono text-slate-400 text-center mb-2">
-        Strefa: Umiarkowana
+      <div class="grid grid-cols-4 border-b border-[#222730] bg-[#0d0f13]/35 p-1 gap-1 shrink-0">
+        <button data-insp-tab="thoughts" class="py-1 rounded text-[10px] font-semibold transition bg-[#1e232b] text-[#eceef2]">Myśli</button>
+        <button data-insp-tab="mind" class="py-1 rounded text-[10px] font-medium transition text-[#8b929e] hover:text-[#eceef2]">Kora Φ</button>
+        <button data-insp-tab="brain" class="py-1 rounded text-[10px] font-medium transition text-[#8b929e] hover:text-[#eceef2]">Rdzeń</button>
+        <button data-insp-tab="stats" class="py-1 rounded text-[10px] font-medium transition text-[#8b929e] hover:text-[#eceef2]">Cechy</button>
       </div>
 
-      <div class="mb-2 p-2 rounded-lg bg-cyan-950/30 border border-cyan-500/25">
-        <div class="text-[8px] font-mono uppercase tracking-wider text-cyan-400 mb-0.5">Co teraz decyduje sieć?</div>
-        <div id="insp-thought" class="text-[10px] text-slate-200 leading-snug">Analiza sygnałów...</div>
+      <div id="insp-tab-thoughts" class="p-2.5 overflow-y-auto slim-scroll space-y-2 flex-1">
+        <div class="p-2 rounded bg-[#14171d] border border-[#a389f4]/30 space-y-1">
+          <div class="flex items-center justify-between gap-1">
+            <span id="insp-role-badge" class="px-1.5 py-0.5 rounded-xs text-[9px] font-mono font-semibold bg-[#c084fc]/15 border border-[#c084fc]/40 text-[#c084fc]">Poszukiwacz</span>
+            <span class="text-[8px] font-mono uppercase tracking-wider text-[#6e7684]">Światopogląd</span>
+          </div>
+          <div id="insp-goal-text" class="text-[10px] text-[#eceef2] leading-snug">Cel: Wsłuchiwać się w głębinę…</div>
+          <div class="grid grid-cols-3 gap-1.5 pt-0.5 text-[8.5px] font-mono">
+            <div class="flex justify-between px-1.5 py-0.5 rounded bg-[#0e1015] border border-[#1f242d]">
+              <span class="text-[#6e7684]">Świat</span>
+              <span id="val-trust-world" class="text-[#52d1a0]">+10%</span>
+            </div>
+            <div class="flex justify-between px-1.5 py-0.5 rounded bg-[#0e1015] border border-[#1f242d]">
+              <span class="text-[#6e7684]">Inni</span>
+              <span id="val-trust-social" class="text-[#38bdf8]">+20%</span>
+            </div>
+            <div class="flex justify-between px-1.5 py-0.5 rounded bg-[#0e1015] border border-[#1f242d]">
+              <span class="text-[#6e7684]">Ty</span>
+              <span id="val-trust-obs" class="text-[#c084fc]">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-2 rounded bg-[#14171d] border border-[#222730]">
+          <div class="flex items-center justify-between text-[8px] font-mono uppercase tracking-wider text-[#c084fc] mb-1">
+            <span>Żywy Strumień Myśli</span>
+            <span id="insp-monologue" class="text-[8px] normal-case text-[#8b929e] truncate max-w-[155px]">Jaźń aktywna</span>
+          </div>
+          <div id="insp-thought-stream" class="space-y-1.5 max-h-[148px] overflow-y-auto slim-scroll pr-0.5 text-[10px]"></div>
+        </div>
+
+        <div class="p-2 rounded bg-[#14171d] border border-[#a389f4]/35 space-y-1.5">
+          <div class="flex items-center justify-between text-[8px] font-mono uppercase tracking-wider text-[#8b929e]">
+            <span>Rozmowa z Miłkiem</span>
+            <span class="text-[#c084fc]">Człowiek ↔ Istota</span>
+          </div>
+          <div id="insp-dialogue-log" class="space-y-1 max-h-[120px] overflow-y-auto slim-scroll pr-0.5 text-[10px]">
+            <div class="text-[#68707d] text-[9.5px]">Napisz pierwszą wiadomość lub wyślij impuls…</div>
+          </div>
+          <div class="flex gap-1">
+            <input id="insp-chat-input" type="text" maxlength="200" placeholder="Napisz do miłka po polsku..." class="flex-1 min-w-0 rounded bg-[#090b0e] border border-[#242932] px-2 py-1 text-[10px] text-[#eceef2] placeholder-[#59606d] focus:outline-none focus:border-[#c084fc]" />
+            <button id="btn-chat-send" class="px-2 py-1 rounded text-[10px] font-semibold bg-[#c084fc]/20 hover:bg-[#c084fc]/35 text-[#eceef2] border border-[#c084fc]/45 transition shrink-0">Wyślij</button>
+          </div>
+          <div class="flex flex-wrap gap-1">
+            <button data-ask="Kim jesteś?" class="px-1.5 py-0.5 rounded text-[8.5px] font-mono bg-[#0e1015] hover:bg-[#1a1f28] text-[#9aa1ae] hover:text-[#eceef2] border border-[#222730] transition">Kim jesteś?</button>
+            <button data-ask="O czym myślisz?" class="px-1.5 py-0.5 rounded text-[8.5px] font-mono bg-[#0e1015] hover:bg-[#1a1f28] text-[#9aa1ae] hover:text-[#eceef2] border border-[#222730] transition">O czym myślisz?</button>
+            <button data-ask="Kogo kochasz?" class="px-1.5 py-0.5 rounded text-[8.5px] font-mono bg-[#0e1015] hover:bg-[#1a1f28] text-[#9aa1ae] hover:text-[#eceef2] border border-[#222730] transition">Więzi?</button>
+            <button data-ask="Co myślisz o mnie?" class="px-1.5 py-0.5 rounded text-[8.5px] font-mono bg-[#0e1015] hover:bg-[#1a1f28] text-[#9aa1ae] hover:text-[#eceef2] border border-[#222730] transition">O mnie?</button>
+          </div>
+          <div class="grid grid-cols-4 gap-1 pt-0.5">
+            <button data-telepathy="soothe" class="py-1 px-1 rounded text-[9px] font-medium bg-[#52d1a0]/12 hover:bg-[#52d1a0]/25 text-[#7ee2ba] border border-[#52d1a0]/35 transition" title="Prześlij ciepłą otuchę i ukojenie">Otucha</button>
+            <button data-telepathy="warn" class="py-1 px-1 rounded text-[9px] font-medium bg-[#e25c52]/12 hover:bg-[#e25c52]/25 text-[#f0867e] border border-[#e25c52]/35 transition" title="Wyślij cichy impuls ostrzegawczy">Ostrzeż</button>
+            <button data-telepathy="inspire" class="py-1 px-1 rounded text-[9px] font-medium bg-[#a389f4]/14 hover:bg-[#a389f4]/28 text-[#c084fc] border border-[#a389f4]/40 transition" title="Rozbudź ciekawość i natchnienie">Inspiruj</button>
+            <button data-telepathy="gift" class="py-1 px-1 rounded text-[9px] font-medium bg-[#fbbf24]/14 hover:bg-[#fbbf24]/28 text-[#fbbf24] border border-[#fbbf24]/40 transition" title="Przekaż Dar Światła (+30% energii)">Światło</button>
+          </div>
+        </div>
+
+        <div class="p-2 rounded bg-[#14171d] border border-[#222730]">
+          <div class="text-[8px] font-mono uppercase tracking-wider text-[#6e7684] mb-1">Więzi Osobiste (Rozpoznawane Istoty)</div>
+          <div id="insp-bonds" class="space-y-1 text-[9.5px]"></div>
+        </div>
+
+        <div class="p-2 rounded bg-[#14171d] border border-[#222730]">
+          <div class="text-[8px] font-mono uppercase tracking-wider text-[#6e7684] mb-1">Pamięć Epizodyczna (Autobiografia)</div>
+          <div id="insp-memories" class="space-y-1 text-[9.5px]"></div>
+        </div>
       </div>
 
-      <div class="rounded-lg bg-slate-950/75 border border-slate-800/80 p-1.5 mb-2">
-        <div class="flex justify-between text-[8px] font-mono text-slate-500 px-1 mb-1">
-          <span>WEJŚCIA (14)</span>
-          <span>UKRYTE (10)</span>
-          <span>WYJŚCIA (3)</span>
+      <div id="insp-tab-mind" class="hidden p-2.5 overflow-y-auto slim-scroll space-y-2 flex-1">
+        <div class="p-2 rounded bg-[#14171d] border border-[#a389f4]/30">
+          <div class="text-[8px] font-mono uppercase tracking-wider text-[#c084fc] mb-0.5">Dynamika Kory Rekurencyjnej</div>
+          <div id="insp-cog-sub" class="text-[9px] font-mono text-[#c8cdd6]">Złożoność: — · Plastyczność: —</div>
         </div>
-        <canvas id="nn-canvas" width="248" height="192" class="w-full h-[192px] block cursor-crosshair"></canvas>
-        <div id="nn-tooltip" class="mt-1 pt-1 border-t border-slate-800/70 text-[9.5px] leading-snug text-slate-400 min-h-[26px] px-1">
-          Najedź na dowolny neuron, aby sprawdzić jego rolę i wartość aktywacji.
+
+        <div class="rounded bg-[#0b0d10] border border-[#1f242d] p-1.5">
+          <div class="flex justify-between text-[8px] font-mono text-[#6e7684] px-1 mb-1">
+            <span>BODŹCE (12)</span>
+            <span class="text-[#c084fc]">KORA ↻ (8)</span>
+            <span>STAN (6)</span>
+          </div>
+          <canvas id="mind-canvas" width="296" height="168" class="w-full h-[168px] block cursor-crosshair"></canvas>
+          <div id="mind-tooltip" class="mt-1 pt-1 border-t border-[#1a1e26] text-[9.5px] leading-snug text-[#9aa1ae] min-h-[26px] px-1">
+            Najedź na neuron kory świadomości lub pierścień pamięci rekurencyjnej.
+          </div>
+        </div>
+
+        <div class="p-2 rounded bg-[#14171d] border border-[#222730] grid grid-cols-2 gap-x-3 gap-y-1.5 text-[9px] font-mono text-[#9aa1ae]">
+          <div>
+            <div class="flex justify-between"><span>Walencja</span><span id="val-valence" class="text-[#eceef2]">0.00</span></div>
+            <div class="w-full h-1.5 rounded-xs bg-[#222730] mt-0.5 overflow-hidden">
+              <div id="bar-valence" class="h-full rounded-xs bg-[#52d1a0]" style="width:50%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between"><span>Pobudzenie</span><span id="val-arousal" class="text-[#eceef2]">0.00</span></div>
+            <div class="w-full h-1.5 rounded-xs bg-[#222730] mt-0.5 overflow-hidden">
+              <div id="bar-arousal" class="h-full rounded-xs bg-[#38bdf8]" style="width:50%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between"><span>Plastyczność</span><span id="val-plastic" class="text-[#fbbf24]">0%</span></div>
+            <div class="w-full h-1.5 rounded-xs bg-[#222730] mt-0.5 overflow-hidden">
+              <div id="bar-plastic" class="h-full rounded-xs bg-[#fbbf24]" style="width:0%"></div>
+            </div>
+          </div>
+          <div>
+            <div class="flex justify-between"><span>Zaskoczenie</span><span id="val-prederr" class="text-[#e5b045]">0%</span></div>
+            <div class="w-full h-1.5 rounded-xs bg-[#222730] mt-0.5 overflow-hidden">
+              <div id="bar-prederr" class="h-full rounded-xs bg-[#e25c52]" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-2 rounded bg-[#14171d] border border-[#222730]">
+          <div class="text-[8px] font-mono uppercase tracking-wider text-[#6e7684] mb-1">Aktywność Kulturowa Osobnika</div>
+          <div id="insp-culture-stats" class="text-[9.5px] font-mono text-[#c8cdd6] space-y-0.5">Uczniowie: 0 · Mentorzy: 0 · Sanktuarium: —</div>
         </div>
       </div>
 
-      <div class="rounded-lg bg-slate-950/75 border border-slate-800/80 p-1.5 mb-2">
-        <div class="flex items-center justify-between text-[8px] font-mono text-slate-400 px-1 mb-0.5">
-          <span class="uppercase tracking-wider text-purple-300 font-semibold">Helisa DNA Wag (183)</span>
-          <span class="text-[7.5px]"><span class="text-cyan-300">Zmysły</span>·<span class="text-purple-300">Progi</span>·<span class="text-emerald-300">Ruch</span>·<span class="text-amber-300">Inst</span></span>
+      <div id="insp-tab-brain" class="hidden p-2.5 overflow-y-auto slim-scroll space-y-2 flex-1">
+        <div class="p-1.5 px-2 rounded bg-[#14171d] border border-[#222730]">
+          <div class="text-[8px] font-mono uppercase tracking-wider text-[#6e7684] mb-0.5">Interpretacja Decyzji Motorycznych</div>
+          <div id="insp-thought" class="text-[10.5px] text-[#d5d9e2] leading-snug">Analiza sygnałów...</div>
         </div>
-        <canvas id="dna-canvas" width="248" height="56" class="w-full h-[56px] block cursor-crosshair"></canvas>
-        <div id="dna-summary" class="mt-1 text-[8.5px] font-mono text-slate-400 text-center">DNA-000000</div>
-        <div id="dna-tooltip" class="mt-1 pt-1 border-t border-slate-800/70 text-[9px] leading-snug text-slate-300 min-h-[28px] px-1">
-          Najedź na kręcącą się helisę DNA, aby zobaczyć rolę konkretnego genu!
+
+        <div class="rounded bg-[#0b0d10] border border-[#1f242d] p-1.5">
+          <div class="flex items-center justify-between text-[8px] font-mono px-1 mb-1">
+            <span class="uppercase tracking-wider text-[#d5d9e2] font-semibold">Zdolność Przetrwania (X/Y)</span>
+            <span id="survival-badge" class="font-semibold text-[#52d1a0]">—%</span>
+          </div>
+          <canvas id="survival-canvas" width="296" height="90" class="w-full h-[90px] block rounded-xs bg-[#090b0e]"></canvas>
+          <div id="survival-caption" class="mt-1 px-1 text-[9px] font-mono text-[#8b929e] flex justify-between">
+            <span>Oś X: czas [s] · Oś Y: szansa %</span>
+          </div>
+        </div>
+
+        <div class="rounded bg-[#0b0d10] border border-[#1f242d] p-1.5">
+          <div class="flex justify-between text-[8px] font-mono text-[#6e7684] px-1 mb-1">
+            <span>WEJŚCIA (18)</span>
+            <span>UKRYTE (12)</span>
+            <span>WYJŚCIA (3)</span>
+          </div>
+          <canvas id="nn-canvas" width="296" height="184" class="w-full h-[184px] block cursor-crosshair"></canvas>
+          <div id="nn-tooltip" class="mt-1 pt-1 border-t border-[#1a1e26] text-[9.5px] leading-snug text-[#9aa1ae] min-h-[26px] px-1">
+            Najedź na dowolny neuron, aby sprawdzić jego rolę i aktywację.
+          </div>
+        </div>
+
+        <div class="rounded bg-[#0b0d10] border border-[#1f242d] p-1.5">
+          <div class="flex items-center justify-between text-[8px] font-mono text-[#8b929e] px-1 mb-0.5">
+            <span class="uppercase tracking-wider text-[#d5d9e2] font-semibold">Helisa DNA 3D (497 genów)</span>
+            <span id="dna-coherence-badge" class="font-semibold text-[#9aa1ae]">Spójność: —%</span>
+          </div>
+          <div class="flex items-center justify-between text-[7.5px] font-mono text-[#6e7684] px-1 mb-0.5">
+            <span>Rdzeń + Kora Świadomości</span>
+            <span><span class="text-[#52a8f2]">Zmysły</span>·<span class="text-[#52d1a0]">Ruch</span>·<span class="text-[#c084fc]">Kora</span>·<span class="text-[#e5b045]">Pamięć</span></span>
+          </div>
+          <canvas id="dna-canvas" width="296" height="74" class="w-full h-[74px] block cursor-crosshair"></canvas>
+          <div id="dna-summary" class="mt-1 text-[8.5px] font-mono text-[#6e7684] text-center">DNA-000000</div>
+          <div id="dna-tooltip" class="mt-1 pt-1 border-t border-[#1a1e26] text-[9px] leading-snug text-[#c8cdd6] min-h-[28px] px-1">
+            Najedź na obracającą się helisę DNA 3D, aby odczytać funkcję genu.
+          </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-2 gap-1.5">
-        <button id="btn-clone-mutate" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold tracking-wide bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/50 shadow-[0_0_12px_rgba(34,211,238,0.16)] transition">
+      <div id="insp-tab-stats" class="hidden p-2.5 overflow-y-auto slim-scroll space-y-2.5 flex-1">
+        <div class="p-2 rounded bg-[#14171d] border border-[#222730] space-y-1 text-[9.5px] font-mono">
+          <div class="text-[8px] uppercase tracking-wider text-[#6e7684]">Genealogia i Mutacje</div>
+          <div id="insp-parent" class="text-[#d5d9e2] truncate">Rodzic: Pierwsze pokolenie</div>
+          <div id="insp-founder" class="text-[#a389f4] truncate">Pra-przodek (P1): —</div>
+          <div id="insp-morph" class="text-[#8b929e] pt-0.5">Strefa: Umiarkowana</div>
+        </div>
+
+        <div class="p-2 rounded bg-[#14171d] border border-[#222730] space-y-1.5" title="Biały znacznik oznacza średnią całej populacji">
+          <div class="flex justify-between text-[8px] font-mono uppercase tracking-wider text-[#6e7684]">
+            <span>Morfologia i Geny Poznawcze</span>
+            <span>vs Średnia</span>
+          </div>
+          <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-[9px] font-mono text-[#9aa1ae]">
+            <div>
+              <div class="flex justify-between"><span>Rozm.</span><span id="val-size" class="text-[#eceef2]">10.0</span></div>
+              <div class="relative w-full h-1.5 rounded-xs bg-[#222730] mt-0.5">
+                <div id="bar-size" class="h-full rounded-xs bg-[#52a8f2]" style="width:50%"></div>
+                <div id="avg-size" class="absolute top-[-1px] w-[2px] h-[8px] bg-white rounded-full" style="left:50%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between"><span>Zasięg</span><span id="val-range" class="text-[#eceef2]">120</span></div>
+              <div class="relative w-full h-1.5 rounded-xs bg-[#222730] mt-0.5">
+                <div id="bar-range" class="h-full rounded-xs bg-[#52d1a0]" style="width:50%"></div>
+                <div id="avg-range" class="absolute top-[-1px] w-[2px] h-[8px] bg-white rounded-full" style="left:50%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between"><span>FOV</span><span id="val-fov" class="text-[#eceef2]">90°</span></div>
+              <div class="relative w-full h-1.5 rounded-xs bg-[#222730] mt-0.5">
+                <div id="bar-fov" class="h-full rounded-xs bg-[#a389f4]" style="width:50%"></div>
+                <div id="avg-fov" class="absolute top-[-1px] w-[2px] h-[8px] bg-white rounded-full" style="left:50%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between"><span>Zegar</span><span id="val-clock" class="text-[#eceef2]">3.5</span></div>
+              <div class="relative w-full h-1.5 rounded-xs bg-[#222730] mt-0.5">
+                <div id="bar-clock" class="h-full rounded-xs bg-[#e5b045]" style="width:50%"></div>
+                <div id="avg-clock" class="absolute top-[-1px] w-[2px] h-[8px] bg-white rounded-full" style="left:50%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between"><span>Plastyczn.</span><span id="val-plastgene" class="text-[#eceef2]">18%</span></div>
+              <div class="relative w-full h-1.5 rounded-xs bg-[#222730] mt-0.5">
+                <div id="bar-plastgene" class="h-full rounded-xs bg-[#fbbf24]" style="width:30%"></div>
+                <div id="avg-plastgene" class="absolute top-[-1px] w-[2px] h-[8px] bg-white rounded-full" style="left:30%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between"><span>Empatia</span><span id="val-empathy" class="text-[#eceef2]">48%</span></div>
+              <div class="relative w-full h-1.5 rounded-xs bg-[#222730] mt-0.5">
+                <div id="bar-empathy" class="h-full rounded-xs bg-[#f472b6]" style="width:48%"></div>
+                <div id="avg-empathy" class="absolute top-[-1px] w-[2px] h-[8px] bg-white rounded-full" style="left:48%"></div>
+              </div>
+            </div>
+            <div class="col-span-2">
+              <div class="flex justify-between"><span>Ciekawość poznawcza</span><span id="val-curiosity" class="text-[#eceef2]">50%</span></div>
+              <div class="relative w-full h-1.5 rounded-xs bg-[#222730] mt-0.5">
+                <div id="bar-curiosity" class="h-full rounded-xs bg-[#38bdf8]" style="width:50%"></div>
+                <div id="avg-curiosity" class="absolute top-[-1px] w-[2px] h-[8px] bg-white rounded-full" style="left:50%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-2 rounded bg-[#14171d] border border-[#222730] text-[9.5px] font-mono space-y-1">
+          <div class="text-[8px] uppercase tracking-wider text-[#6e7684] mb-1">Bilans Życiowy</div>
+          <div class="grid grid-cols-2 gap-x-3 gap-y-1">
+            <div class="flex justify-between"><span class="text-[#8b929e]">Posiłki:</span><span id="insp-food-eaten" class="text-[#52d1a0]">0</span></div>
+            <div class="flex justify-between"><span class="text-[#8b929e]">Ofiary:</span><span id="insp-kills" class="text-[#e25c52]">0</span></div>
+            <div class="flex justify-between"><span class="text-[#8b929e]">Dystans:</span><span id="insp-dist" class="text-[#eceef2]">0m</span></div>
+            <div class="flex justify-between"><span class="text-[#8b929e]">Mutacje:</span><span id="insp-mutations" class="text-[#a389f4]">0 (+0)</span></div>
+            <div class="flex justify-between"><span class="text-[#8b929e]">Spalanie:</span><span id="insp-burn" class="text-[#e25c52]">-0.0 E/s</span></div>
+            <div class="flex justify-between"><span class="text-[#8b929e]">Zebrane:</span><span id="insp-gained" class="text-[#52d1a0]">+0 E</span></div>
+            <div class="flex justify-between"><span class="text-[#8b929e]">Sprint:</span><span id="insp-sprint-pct" class="text-[#eceef2]">0%</span></div>
+            <div class="flex justify-between"><span class="text-[#8b929e]">Maks. V:</span><span id="insp-max-speed" class="text-[#eceef2]">0 px/s</span></div>
+            <div class="flex justify-between"><span class="text-[#8b929e]">Toksyny:</span><span id="insp-toxins" class="text-[#eceef2]">0</span></div>
+            <div class="flex justify-between"><span class="text-[#8b929e]">Głosy:</span><span id="insp-vocals" class="text-[#38bdf8]">0</span></div>
+            <div class="flex justify-between"><span class="text-[#8b929e]">Empatia:</span><span id="insp-altruism" class="text-[#fbbf24]">0</span></div>
+            <div class="flex justify-between"><span class="text-[#8b929e]">Czas snu:</span><span id="insp-dream-time" class="text-[#a389f4]">0.0s</span></div>
+            <div class="flex justify-between"><span class="text-[#8b929e]">Przekazy:</span><span id="insp-teaches" class="text-[#38bdf8]">0</span></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 pt-1">
+          <button id="btn-export-dna" class="py-1.5 px-2 rounded text-[10px] font-mono bg-[#171a20] hover:bg-[#222730] text-[#d5d9e2] border border-[#2a303b] transition">
+            Kopiuj DNA (JSON)
+          </button>
+          <button id="btn-import-dna" class="py-1.5 px-2 rounded text-[10px] font-mono bg-[#171a20] hover:bg-[#222730] text-[#d5d9e2] border border-[#2a303b] transition">
+            Wklej DNA
+          </button>
+        </div>
+      </div>
+
+      <div class="p-2 border-t border-[#222730] bg-[#0d0f13]/60 grid grid-cols-2 gap-1.5 shrink-0">
+        <button id="btn-clone-mutate" class="py-1.5 px-2 rounded text-[10.5px] font-semibold bg-[#eceef2] hover:bg-white text-[#0d0f13] transition">
           Klonuj i mutuj
         </button>
-        <button id="btn-follow-selected" class="py-1.5 px-2 rounded-lg text-[11px] font-semibold tracking-wide bg-slate-900/70 hover:bg-slate-800 text-slate-400 border border-slate-700/70 transition">
+        <button id="btn-follow-selected" class="py-1.5 px-2 rounded text-[10.5px] font-medium bg-[#171a20] hover:bg-[#222730] text-[#9aa1ae] border border-[#2a303b] transition">
           Śledź kamerą
         </button>
       </div>
     </div>
   </aside>
 
-  <div id="academy-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
-    <div id="academy-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
-    <div class="relative z-10 w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl bg-[#0b101b]/95 border border-slate-700/80 shadow-[0_24px_64px_rgba(0,0,0,0.85)] overflow-hidden">
-      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800">
-        <div class="flex items-center gap-2.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]"></span>
-          <div>
-            <h2 class="text-sm font-bold tracking-wide text-slate-100">Akademia AI i Laboratorium Neuroewolucji</h2>
-            <p class="text-[10px] text-slate-400">Przystępne kursy o sieciach neuronowych, algorytmach genetycznych i eksperymentach</p>
-          </div>
-        </div>
-        <button id="btn-close-academy" class="text-slate-400 hover:text-slate-100 text-lg px-2 py-0.5 rounded-lg hover:bg-slate-800 transition">&times;</button>
+  <footer class="fixed bottom-0 inset-x-0 h-[30px] z-30 bg-[#0d0f13]/95 border-t border-[#222730] px-2.5 flex items-center justify-between gap-3 pointer-events-auto text-[10px]">
+    <div class="flex items-center gap-1 shrink-0">
+      <span class="text-[9px] font-mono uppercase text-[#68707d] mr-1 hidden sm:inline">Narzędzie:</span>
+      <button data-tool="none" class="px-2 py-0.5 rounded-xs font-mono border transition bg-[#222730] text-[#eceef2] border-[#38404e]">[1] Kursor</button>
+      <button data-tool="food" class="px-2 py-0.5 rounded-xs font-mono border transition text-[#8b929e] border-transparent hover:text-[#eceef2]">[2] Pokarm</button>
+      <button data-tool="carrion" class="px-2 py-0.5 rounded-xs font-mono border transition text-[#8b929e] border-transparent hover:text-[#eceef2]">[3] Padlina</button>
+      <button data-tool="poison" class="px-2 py-0.5 rounded-xs font-mono border transition text-[#8b929e] border-transparent hover:text-[#eceef2]">[4] Toksyna</button>
+      <button data-tool="creature" class="px-2 py-0.5 rounded-xs font-mono border transition text-[#8b929e] border-transparent hover:text-[#eceef2]">[5] Nowy Miłek</button>
+      <button data-tool="blessing" class="px-2 py-0.5 rounded-xs font-mono border transition text-[#8b929e] border-transparent hover:text-[#fbbf24]">[6] Światło</button>
+    </div>
+
+    <div class="flex items-center gap-3 min-w-0">
+      <div id="event-ticker" class="font-mono text-[9.5px] text-[#9aa1ae] truncate">
+        [00:00] Gotowość obserwatorium
       </div>
-      <div id="academy-tabs" class="flex flex-wrap gap-1.5 px-5 py-2.5 border-b border-slate-800/80 bg-slate-950/40"></div>
+      <div id="cursor-coords" class="hidden lg:block font-mono text-[9.5px] text-[#68707d] shrink-0 w-[118px] text-right">
+        X: 1500 Y: 1000
+      </div>
+    </div>
+  </footer>
+
+  <div id="academy-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="academy-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-xs"></div>
+    <div class="relative z-10 w-full max-w-2xl max-h-[86vh] flex flex-col rounded-md bg-[#101216] border border-[#2a303b] shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-[#222730] bg-[#0d0f13]">
+        <div>
+          <h2 class="text-sm font-bold text-[#eceef2]">Akademia AI i Scenariusze Badawcze</h2>
+          <p class="text-[10.5px] text-[#8b929e]">Kompendium wiedzy o architekturze MLP, neuroewolucji i dynamice ekosystemu</p>
+        </div>
+        <button id="btn-close-academy" class="text-[#8b929e] hover:text-[#eceef2] text-base px-2 py-0.5 rounded hover:bg-[#1e232b] transition">&times;</button>
+      </div>
+      <div id="academy-tabs" class="flex flex-wrap gap-1.5 px-5 py-2 border-b border-[#222730] bg-[#0d0f13]/60"></div>
       <div id="academy-body" class="p-5 overflow-y-auto slim-scroll"></div>
     </div>
   </div>
 
   <div id="foodchain-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
-    <div id="foodchain-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
-    <div class="relative z-10 w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-[#0b101b]/95 border border-slate-700/80 shadow-[0_24px_64px_rgba(0,0,0,0.85)] overflow-hidden">
-      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800">
-        <div class="flex items-center gap-2.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-purple-400 shadow-[0_0_10px_#c084fc]"></span>
-          <div>
-            <h2 class="text-sm font-bold tracking-wide text-slate-100">Edytor Łańcucha Pokarmowego</h2>
-            <p class="text-[10px] text-slate-400">Ułóż własne drzewo pokarmowe albo pozwól ewolucji samej ukształtować relacje!</p>
-          </div>
+    <div id="foodchain-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-xs"></div>
+    <div class="relative z-10 w-full max-w-2xl max-h-[88vh] flex flex-col rounded-md bg-[#101216] border border-[#2a303b] shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-[#222730] bg-[#0d0f13]">
+        <div>
+          <h2 class="text-sm font-bold text-[#eceef2]">Matryca i Drzewo Łańcucha Pokarmowego</h2>
+          <p class="text-[10.5px] text-[#8b929e]">Definiuj zależności troficzne ręcznie lub obserwuj ich ewolucję genetyczną</p>
         </div>
-        <button id="btn-close-chain" class="text-slate-400 hover:text-slate-100 text-lg px-2 py-0.5 rounded-lg hover:bg-slate-800 transition">&times;</button>
+        <button id="btn-close-chain" class="text-[#8b929e] hover:text-[#eceef2] text-base px-2 py-0.5 rounded hover:bg-[#1e232b] transition">&times;</button>
       </div>
 
       <div class="p-4 overflow-y-auto slim-scroll space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <button id="btn-chain-manual" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition">Tryb Ręczny (Własne Drzewo)</button>
-            <button id="btn-chain-evo" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold border transition">Tryb Ewolucyjny (Auto-ewolucja)</button>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-chain-manual" class="px-3 py-1.5 rounded text-[11px] font-semibold border transition">Tryb Ręczny</button>
+            <button id="btn-chain-evo" class="px-3 py-1.5 rounded text-[11px] font-semibold border transition">Tryb Ewolucyjny</button>
           </div>
-          <div id="chain-presets" class="flex items-center gap-1.5 text-[10px] font-mono">
-            <button data-chain-preset="pyramid" class="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 transition">Piramida</button>
-            <button data-chain-preset="arena" class="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 text-rose-300 border border-slate-700 transition">Arena</button>
-            <button data-chain-preset="peaceful" class="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 text-emerald-300 border border-slate-700 transition">Pokojowy</button>
-            <button data-chain-preset="inverted" class="px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 text-amber-300 border border-slate-700 transition">Odwrócony</button>
+          <div id="chain-presets" class="flex items-center gap-1 text-[10px] font-mono">
+            <button data-chain-preset="pyramid" class="px-2 py-1 rounded bg-[#171a20] hover:bg-[#222730] text-[#d5d9e2] border border-[#2a303b] transition">Piramida</button>
+            <button data-chain-preset="arena" class="px-2 py-1 rounded bg-[#171a20] hover:bg-[#222730] text-[#e25c52] border border-[#2a303b] transition">Arena</button>
+            <button data-chain-preset="peaceful" class="px-2 py-1 rounded bg-[#171a20] hover:bg-[#222730] text-[#52d1a0] border border-[#2a303b] transition">Pokojowy</button>
+            <button data-chain-preset="inverted" class="px-2 py-1 rounded bg-[#171a20] hover:bg-[#222730] text-[#e5b045] border border-[#2a303b] transition">Odwrócony</button>
           </div>
         </div>
 
-        <p id="chain-mode-desc" class="text-[11px] text-slate-400 leading-relaxed"></p>
+        <p id="chain-mode-desc" class="text-[11px] text-[#8b929e] leading-relaxed"></p>
 
-        <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-2">
-          <div class="text-[9px] font-mono uppercase tracking-wider text-slate-500 px-1 mb-1">Żywe Drzewo Pokarmowe (strzałki wskazują cel pokarmowy)</div>
-          <canvas id="chain-graph" width="600" height="190" class="w-full h-[190px] block"></canvas>
+        <div class="rounded bg-[#0b0d10] border border-[#1f242d] p-2">
+          <div class="text-[8.5px] font-mono uppercase tracking-wider text-[#6e7684] px-1 mb-1">Graf Relacji Troficznych (strzałka wskazuje zjadany zasób lub ofiarę)</div>
+          <canvas id="chain-graph" width="600" height="186" class="w-full h-[186px] block"></canvas>
         </div>
 
-        <div class="rounded-xl bg-slate-950/75 border border-slate-800 p-2 overflow-x-auto">
+        <div class="rounded bg-[#0b0d10] border border-[#1f242d] p-2 overflow-x-auto">
           <table class="w-full border-collapse">
             <tbody id="chain-matrix-body"></tbody>
           </table>
@@ -469,6 +821,21 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js"></script>
+  <div id="dna-io-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="dna-io-backdrop" class="absolute inset-0 bg-black/75 backdrop-blur-xs"></div>
+    <div class="relative z-10 w-full max-w-md rounded-md bg-[#101216] border border-[#2a303b] shadow-2xl overflow-hidden p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-[#eceef2]">Import Genomu JSON</h3>
+        <button id="btn-close-dna-io" class="text-[#8b929e] hover:text-[#eceef2]">&times;</button>
+      </div>
+      <p class="text-[11px] text-[#8b929e]">Wklej skopiowany wcześniej zapis genomu JSON, aby zasiedlić miłka w aktualnym widoku kamery:</p>
+      <textarea id="dna-io-textarea" rows="5" class="w-full rounded bg-[#090b0e] border border-[#242932] p-2 text-[10.5px] font-mono text-[#d5d9e2] focus:outline-none focus:border-[#52d1a0]" placeholder='{"v":1,"name":"Koral",...}'></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="btn-confirm-import-dna" class="px-3 py-1.5 rounded text-[11px] font-semibold bg-[#eceef2] hover:bg-white text-[#0d0f13] transition">Zasiedl Miłka</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js?v=9"></script>
 </body>
 </html>

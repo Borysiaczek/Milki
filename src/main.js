@@ -1,10 +1,12 @@
-import { World } from './sim/World.js';
-import { HUD } from './ui/HUD.js';
-import { Academy } from './ui/Academy.js';
+import { World } from './sim/World.js?v=9';
+import { HUD } from './ui/HUD.js?v=9';
+import { Academy } from './ui/Academy.js?v=9';
 import { FoodChainModal } from './ui/FoodChainModal.js';
+import { getPopulationInfo, hexToRgb, drawPopulationEmblem } from './sim/Populations.js?v=9';
 
 const FIXED_DT = 1 / 60;
 const MAX_PARTICLES = 320;
+const renderKinQuery = [];
 
 const canvas = document.getElementById('sim-canvas');
 const ctx = canvas.getContext('2d', { alpha: false });
@@ -16,6 +18,8 @@ const state = {
   showAllSensors: false,
   showSpatialGrid: false,
   showEnvironment: true,
+  showPopulations: true,
+  showConsciousness: true,
   brushMode: 'none',
   selectedCreature: null,
   followSelected: false
@@ -118,6 +122,50 @@ function consumeFxEvents() {
         const sp = 26 + Math.random() * 60;
         emitParticle(e.x, e.y, Math.cos(a) * sp, Math.sin(a) * sp, 0.9, 2.5, e.color, false);
       }
+    } else if (e.type === 'vocal') {
+      emitParticle(e.x, e.y, 0, 0, 0.85, e.radius * 2.2, e.color, true);
+    } else if (e.type === 'empathy') {
+      emitParticle(e.x, e.y, 0, 0, 0.7, e.radius * 1.4, '#fbbf24', true);
+      for (let k = 0; k < 6; k++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 18 + Math.random() * 32;
+        emitParticle(e.x, e.y, Math.cos(a) * sp, Math.sin(a) * sp, 0.65, 2.2, k % 2 === 0 ? '#fbbf24' : '#52d1a0', false);
+      }
+    } else if (e.type === 'telepathy') {
+      emitParticle(e.x, e.y, 0, 0, 0.9, e.radius * 1.8, e.color, true);
+      for (let k = 0; k < 8; k++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 24 + Math.random() * 48;
+        emitParticle(e.x, e.y, Math.cos(a) * sp, Math.sin(a) * sp, 0.75, 2.3, k % 2 === 0 ? e.color : '#eceef2', false);
+      }
+    } else if (e.type === 'teach') {
+      emitParticle(e.x, e.y, 0, 0, 0.75, e.radius * 1.6, '#38bdf8', true);
+      for (let k = 0; k < 5; k++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 18 + Math.random() * 34;
+        emitParticle(e.x, e.y, Math.cos(a) * sp, Math.sin(a) * sp, 0.65, 2.1, k % 2 === 0 ? '#38bdf8' : '#c084fc', false);
+      }
+    } else if (e.type === 'sanctuary') {
+      emitParticle(e.x, e.y, 0, 0, 1.2, e.radius * 2.2, '#fbbf24', true);
+      for (let k = 0; k < 10; k++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 22 + Math.random() * 54;
+        emitParticle(e.x, e.y, Math.cos(a) * sp, Math.sin(a) * sp, 0.95, 2.6, k % 2 === 0 ? '#fbbf24' : e.color, false);
+      }
+    } else if (e.type === 'defend') {
+      emitParticle(e.x, e.y, 0, 0, 0.7, e.radius * 1.75, '#38bdf8', true);
+      for (let k = 0; k < 7; k++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 26 + Math.random() * 52;
+        emitParticle(e.x, e.y, Math.cos(a) * sp, Math.sin(a) * sp, 0.6, 2.3, k % 2 === 0 ? '#38bdf8' : '#fbbf24', false);
+      }
+    } else if (e.type === 'dialogue') {
+      emitParticle(e.x, e.y, 0, 0, 0.85, e.radius * 1.7, e.color, true);
+      for (let k = 0; k < 6; k++) {
+        const a = Math.random() * Math.PI * 2;
+        const sp = 20 + Math.random() * 40;
+        emitParticle(e.x, e.y, Math.cos(a) * sp, Math.sin(a) * sp, 0.7, 2.2, '#e9d5ff', false);
+      }
     }
   }
   events.length = 0;
@@ -173,16 +221,37 @@ function updateCursor() {
   }
 }
 
-const hud = new HUD(world, state, {
+const hud = new HUD(world, state, camera, {
   onBrushChange: () => updateCursor(),
   onCloneSelected: () => {
     if (state.selectedCreature) {
       const child = world.cloneAndMutateCreature(state.selectedCreature);
       if (child) {
         state.selectedCreature = child;
+        hud.ensureRightDockVisible();
         hud.updateInspector();
       }
     }
+  },
+  onSelectBest: (criterion) => {
+    const best = world.findBestCreature(criterion);
+    if (best) {
+      state.selectedCreature = best;
+      state.followSelected = true;
+      hud.ensureRightDockVisible();
+      hud.updateFollowButton();
+      hud.updateInspector();
+    }
+  },
+  onImportDna: (rawJson) => {
+    const imported = world.importGenomeJSON(rawJson, camera.x, camera.y);
+    if (imported) {
+      state.selectedCreature = imported;
+      hud.ensureRightDockVisible();
+      hud.updateInspector();
+      return true;
+    }
+    return false;
   },
   onResetWorld: () => {
     state.selectedCreature = null;
@@ -195,6 +264,31 @@ const hud = new HUD(world, state, {
     const child = world.spawnFromHallOfFame(index, camera.x, camera.y);
     if (child) {
       state.selectedCreature = child;
+      hud.ensureRightDockVisible();
+      hud.updateInspector();
+    }
+  },
+  onFocusLocation: (x, y) => {
+    state.followSelected = false;
+    hud.updateFollowButton();
+    camera.x = x;
+    camera.y = y;
+    if (camera.zoom < 0.62) {
+      camera.zoom = 0.72;
+      camera.targetZoom = 0.72;
+    }
+  },
+  onTelepathy: (type) => {
+    const sel = state.selectedCreature;
+    if (sel && sel.alive) {
+      sel.receiveHumanImpulse(type, world);
+      hud.updateInspector();
+    }
+  },
+  onGiftLight: () => {
+    const sel = state.selectedCreature;
+    if (sel && sel.alive) {
+      sel.giftHumanEnergy(world);
       hud.updateInspector();
     }
   }
@@ -234,6 +328,40 @@ window.addEventListener('keydown', (e) => {
       state.timeScaleMode = SPEED_MODES[idx - 1];
       hud.updateSpeedButtons();
     }
+  } else if (e.key === '1') {
+    hud.setBrushMode('none');
+  } else if (e.key === '2') {
+    hud.setBrushMode('food');
+  } else if (e.key === '3') {
+    hud.setBrushMode('carrion');
+  } else if (e.key === '4') {
+    hud.setBrushMode('poison');
+  } else if (e.key === '5') {
+    hud.setBrushMode('creature');
+  } else if (e.key === '6') {
+    hud.setBrushMode('blessing');
+  } else if (e.key === 'f' || e.key === 'F') {
+    const best = world.findBestCreature('fitness');
+    if (best) {
+      state.selectedCreature = best;
+      state.followSelected = true;
+      hud.ensureRightDockVisible();
+      hud.updateFollowButton();
+      hud.updateInspector();
+    }
+  } else if (e.key === 'c' || e.key === 'C') {
+    const conscious = world.findBestCreature('phi');
+    if (conscious) {
+      state.selectedCreature = conscious;
+      state.followSelected = true;
+      hud.ensureRightDockVisible();
+      hud.updateFollowButton();
+      hud.updateInspector();
+    }
+  } else if (e.key === '[') {
+    hud.toggleLeftDock();
+  } else if (e.key === ']') {
+    hud.toggleRightDock();
   } else if (e.key === 'h' || e.key === 'H') {
     foodChainModal.close();
     academy.toggle();
@@ -243,6 +371,7 @@ window.addEventListener('keydown', (e) => {
   } else if (e.key === 'Escape') {
     academy.close();
     foodChainModal.close();
+    hud.closeDnaImportModal();
   }
 });
 
@@ -255,13 +384,17 @@ const pointer = {
   startY: 0,
   lastX: 0,
   lastY: 0,
+  worldX: world.width * 0.5,
+  worldY: world.height * 0.5,
+  insideCanvas: false,
   movedDist: 0,
   lastPaintTime: 0
 };
 
 function applyBrushAt(sx, sy, force = false) {
   const now = performance.now();
-  if (!force && now - pointer.lastPaintTime < 35) return;
+  const minInterval = state.brushMode === 'creature' ? 140 : state.brushMode === 'blessing' ? 180 : 35;
+  if (!force && now - pointer.lastPaintTime < minInterval) return;
   pointer.lastPaintTime = now;
   const wp = screenToWorld(sx, sy);
   if (wp.x < 0 || wp.x > world.width || wp.y < 0 || wp.y > world.height) return;
@@ -271,10 +404,29 @@ function applyBrushAt(sx, sy, force = false) {
     world.spawnCarrion(wp.x, wp.y, 2, 18, 56);
   } else if (state.brushMode === 'poison') {
     world.spawnPoison(wp.x, wp.y, 2, 18);
+  } else if (state.brushMode === 'creature') {
+    world.spawnRandomCreatureAt(wp.x, wp.y);
+  } else if (state.brushMode === 'blessing') {
+    world.creatureGrid.queryRadius(wp.x, wp.y, 75, renderKinQuery);
+    for (let i = 0; i < renderKinQuery.length; i++) {
+      const c = renderKinQuery[i];
+      if (c.alive && c.observerAttentionTimer < 4.2) {
+        c.giftHumanEnergy(world);
+      }
+    }
+    world.pushFx('empathy', wp.x, wp.y, '#fbbf24', 32);
   }
 }
 
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+canvas.addEventListener('pointerenter', () => {
+  pointer.insideCanvas = true;
+});
+
+canvas.addEventListener('pointerleave', () => {
+  pointer.insideCanvas = false;
+});
 
 canvas.addEventListener('pointerdown', (e) => {
   pointer.down = true;
@@ -298,6 +450,11 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 
 canvas.addEventListener('pointermove', (e) => {
+  const wp = screenToWorld(e.clientX, e.clientY);
+  pointer.worldX = wp.x;
+  pointer.worldY = wp.y;
+  hud.updateCursorWorldPos(wp.x, wp.y);
+
   if (!pointer.down) return;
   const dx = e.clientX - pointer.lastX;
   const dy = e.clientY - pointer.lastY;
@@ -325,6 +482,7 @@ canvas.addEventListener('pointerup', (e) => {
     const hitRadius = Math.max(22, 28 / camera.zoom);
     const picked = world.findCreatureAt(wp.x, wp.y, hitRadius);
     state.selectedCreature = picked;
+    if (picked) hud.ensureRightDockVisible();
     hud.updateInspector();
   }
   pointer.down = false;
@@ -358,16 +516,16 @@ updateCursor();
 
 function drawBackdrop(timeSec) {
   const phase = world.getEnvironmentPhase();
-  const grad = ctx.createRadialGradient(viewW * 0.5, viewH * 0.5, 40, viewW * 0.5, viewH * 0.5, Math.max(viewW, viewH) * 0.78);
+  const grad = ctx.createRadialGradient(viewW * 0.5, viewH * 0.5, 40, viewW * 0.5, viewH * 0.5, Math.max(viewW, viewH) * 0.82);
   if (phase.id === 'bloom') {
-    grad.addColorStop(0, '#0a1420');
-    grad.addColorStop(1, '#05080f');
+    grad.addColorStop(0, '#0c1317');
+    grad.addColorStop(1, '#07090c');
   } else if (phase.id === 'tide') {
-    grad.addColorStop(0, '#09111e');
-    grad.addColorStop(1, '#05070e');
+    grad.addColorStop(0, '#0b1116');
+    grad.addColorStop(1, '#06080b');
   } else {
-    grad.addColorStop(0, '#0c0b1a');
-    grad.addColorStop(1, '#04050a');
+    grad.addColorStop(0, '#0a0d13');
+    grad.addColorStop(1, '#050609');
   }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, viewW, viewH);
@@ -376,13 +534,13 @@ function drawBackdrop(timeSec) {
   const pyOff = -(camera.y * 0.25) % 1400;
   for (let i = 0; i < bgDust.length; i++) {
     const d = bgDust[i];
-    let sx = (d.x + pxOff + timeSec * 4) % viewW;
-    let sy = (d.y + pyOff + Math.sin(timeSec * 0.4 + d.phase) * 8) % viewH;
+    let sx = (d.x + pxOff + timeSec * 3.5) % viewW;
+    let sy = (d.y + pyOff + Math.sin(timeSec * 0.4 + d.phase) * 7) % viewH;
     if (sx < 0) sx += viewW;
     if (sy < 0) sy += viewH;
-    ctx.fillStyle = `rgba(148, 210, 255, ${(d.a * (0.7 + 0.3 * Math.sin(timeSec + d.phase))).toFixed(3)})`;
+    ctx.fillStyle = `rgba(180, 200, 220, ${(d.a * 0.65 * (0.7 + 0.3 * Math.sin(timeSec + d.phase))).toFixed(3)})`;
     ctx.beginPath();
-    ctx.arc(sx, sy, d.r, 0, Math.PI * 2);
+    ctx.arc(sx, sy, d.r * 0.85, 0, Math.PI * 2);
     ctx.fill();
   }
 }
@@ -401,7 +559,7 @@ function drawBackgroundGrid(minX, minY, maxX, maxY) {
     const rStart = Math.max(0, Math.floor(minY / cell));
     const rEnd = Math.min(grid.rows - 1, Math.ceil(maxY / cell));
 
-    ctx.fillStyle = 'rgba(34, 211, 238, 0.065)';
+    ctx.fillStyle = 'rgba(82, 209, 160, 0.055)';
     for (let cy = rStart; cy <= rEnd; cy++) {
       const rowOff = cy * grid.cols;
       for (let cx = cStart; cx <= cEnd; cx++) {
@@ -413,7 +571,7 @@ function drawBackgroundGrid(minX, minY, maxX, maxY) {
   }
 
   ctx.beginPath();
-  ctx.strokeStyle = state.showSpatialGrid ? 'rgba(56, 189, 248, 0.22)' : 'rgba(30, 41, 59, 0.28)';
+  ctx.strokeStyle = state.showSpatialGrid ? 'rgba(82, 209, 160, 0.2)' : 'rgba(38, 44, 54, 0.28)';
   ctx.lineWidth = 1 / camera.zoom;
   for (let x = startX; x <= endX; x += cell) {
     ctx.moveTo(x, Math.max(0, startY));
@@ -425,8 +583,8 @@ function drawBackgroundGrid(minX, minY, maxX, maxY) {
   }
   ctx.stroke();
 
-  ctx.strokeStyle = 'rgba(34, 211, 238, 0.42)';
-  ctx.lineWidth = 2.5 / camera.zoom;
+  ctx.strokeStyle = 'rgba(139, 146, 158, 0.35)';
+  ctx.lineWidth = 2 / camera.zoom;
   ctx.strokeRect(0, 0, world.width, world.height);
 }
 
@@ -728,21 +886,40 @@ function drawObstacles() {
     ctx.closePath();
 
     const grad = ctx.createRadialGradient(o.x - o.radius * 0.25, o.y - o.radius * 0.25, 6, o.x, o.y, o.radius * 1.1);
-    grad.addColorStop(0, `hsl(${o.hue}, 26%, 18%)`);
-    grad.addColorStop(0.7, `hsl(${o.hue}, 28%, 11%)`);
-    grad.addColorStop(1, `hsl(${o.hue}, 32%, 7%)`);
+    grad.addColorStop(0, '#1c2129');
+    grad.addColorStop(0.7, '#13171d');
+    grad.addColorStop(1, '#0d1015');
     ctx.fillStyle = grad;
     ctx.fill();
 
-    ctx.strokeStyle = `hsla(${o.hue}, 65%, 52%, 0.42)`;
-    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = 'rgba(139, 152, 172, 0.34)';
+    ctx.lineWidth = 1.8;
     ctx.stroke();
 
-    ctx.strokeStyle = `hsla(${o.hue}, 75%, 64%, 0.16)`;
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.arc(o.x, o.y, o.radius * 0.48, 0.4, 2.5);
-    ctx.stroke();
+    for (const scale of [0.7, 0.42]) {
+      ctx.beginPath();
+      for (let j = 0; j < len; j++) {
+        const curr = verts[j];
+        const next = verts[(j + 1) % len];
+        const cx = o.x + Math.cos(curr.a) * curr.r * scale;
+        const cy = o.y + Math.sin(curr.a) * curr.r * scale;
+        const nx = o.x + Math.cos(next.a) * next.r * scale;
+        const ny = o.y + Math.sin(next.a) * next.r * scale;
+        const mx = (cx + nx) * 0.5;
+        const my = (cy + ny) * 0.5;
+        if (j === 0) {
+          const prev = verts[len - 1];
+          const px = o.x + Math.cos(prev.a) * prev.r * scale;
+          const py = o.y + Math.sin(prev.a) * prev.r * scale;
+          ctx.moveTo((px + cx) * 0.5, (py + cy) * 0.5);
+        }
+        ctx.quadraticCurveTo(cx, cy, mx, my);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = 'rgba(139, 152, 172, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
     ctx.restore();
   }
 }
@@ -893,6 +1070,171 @@ function drawCreatureRays(c, highlight) {
   ctx.restore();
 }
 
+function drawSanctuaries(minX, minY, maxX, maxY, timeSec) {
+  const sanctuaries = world.sanctuaries || [];
+  for (let i = 0; i < sanctuaries.length; i++) {
+    const sc = sanctuaries[i];
+    if (sc.x + sc.radius < minX - 40 || sc.x - sc.radius > maxX + 40 || sc.y + sc.radius < minY - 40 || sc.y - sc.radius > maxY + 40) {
+      continue;
+    }
+    const pop = getPopulationInfo(sc.popId);
+    const rgb = hexToRgb(pop.color);
+    const pulse = 1 + Math.sin(timeSec * 1.8 + sc.phase) * 0.04;
+    const vitRatio = Math.max(0.25, sc.vitality / sc.maxVitality);
+
+    const grad = ctx.createRadialGradient(sc.x, sc.y, 8, sc.x, sc.y, sc.radius * pulse);
+    grad.addColorStop(0, `rgba(251, 191, 36, ${(0.18 * vitRatio).toFixed(2)})`);
+    grad.addColorStop(0.45, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${(0.09 * vitRatio).toFixed(2)})`);
+    grad.addColorStop(1, 'rgba(7, 9, 14, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(sc.x, sc.y, sc.radius * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(sc.x, sc.y);
+    for (let ring = 1; ring <= sc.tier; ring++) {
+      const rr = 14 + ring * 10;
+      ctx.save();
+      ctx.rotate((ring % 2 === 0 ? 1 : -1) * timeSec * (0.25 + ring * 0.12));
+      ctx.strokeStyle = ring === 1 ? 'rgba(251, 191, 36, 0.6)' : `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.45)`;
+      ctx.lineWidth = 1.4 / Math.sqrt(camera.zoom);
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.arc(0, 0, rr, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    drawPopulationEmblem(ctx, pop.pattern, '#fbbf24', 11);
+
+    if (camera.zoom >= 0.45) {
+      const fontSz = Math.max(8.5, 9.5 / Math.sqrt(camera.zoom));
+      ctx.font = `600 ${fontSz.toFixed(1)}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.85)';
+      ctx.fillText(`SANKTUARIUM ${pop.short} · POZ.${sc.tier}`, 0, -sc.radius * 0.56);
+    }
+    ctx.restore();
+  }
+}
+
+function drawPopulations(minX, minY, maxX, maxY, timeSec) {
+  if (!state.showPopulations) return;
+
+  if (camera.zoom >= 0.62) {
+    const creatures = world.creatures;
+    let kinLines = 0;
+    ctx.save();
+    ctx.lineWidth = 0.85 / camera.zoom;
+    for (let i = 0; i < creatures.length; i++) {
+      if (kinLines >= 420) break;
+      const c = creatures[i];
+      if (!c.alive || c.x < minX - 95 || c.x > maxX + 95 || c.y < minY - 95 || c.y > maxY + 95) continue;
+      const pop = getPopulationInfo(c.popId);
+      const rgb = hexToRgb(pop.color);
+      world.creatureGrid.queryRadius(c.x, c.y, 90, renderKinQuery);
+      ctx.strokeStyle = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.14)`;
+      ctx.beginPath();
+      let hasSeg = false;
+      for (let j = 0; j < renderKinQuery.length; j++) {
+        const other = renderKinQuery[j];
+        if (!other.alive || other.id <= c.id || other.popId !== c.popId) continue;
+        const dx = other.x - c.x;
+        const dy = other.y - c.y;
+        if (dx * dx + dy * dy <= 8100) {
+          ctx.moveTo(c.x, c.y);
+          ctx.lineTo(other.x, other.y);
+          hasSeg = true;
+          kinLines++;
+        }
+      }
+      if (hasSeg) ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  const popStats = world.populationStats;
+  for (let i = 0; i < popStats.length; i++) {
+    const pop = popStats[i];
+    if (pop.count < 2) continue;
+    const r = pop.spreadRadius * (1 + Math.sin(timeSec * 0.9 + pop.id) * 0.015);
+    if (pop.cx + r < minX - 80 || pop.cx - r > maxX + 80 || pop.cy + r < minY - 80 || pop.cy - r > maxY + 80) continue;
+
+    const rgb = hexToRgb(pop.color);
+    const grad = ctx.createRadialGradient(pop.cx, pop.cy, r * 0.12, pop.cx, pop.cy, r);
+    grad.addColorStop(0, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.06)`);
+    grad.addColorStop(0.65, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.022)`);
+    grad.addColorStop(1, `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0)`);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(pop.cx, pop.cy, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.save();
+    ctx.strokeStyle = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.34)`;
+    ctx.lineWidth = 1.35 / Math.sqrt(camera.zoom);
+    ctx.setLineDash([10 / camera.zoom, 7 / camera.zoom]);
+    ctx.beginPath();
+    ctx.arc(pop.cx, pop.cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const fontSize = Math.max(9.5, 11.2 / Math.sqrt(camera.zoom));
+    ctx.font = `600 ${fontSize.toFixed(1)}px "JetBrains Mono", ui-monospace, monospace`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const label = `${pop.short} · ${pop.count} os. · ${Math.round(pop.avgSurvival)}%`;
+    const padX = 7 / Math.sqrt(camera.zoom);
+    const swatchSize = 6.5 / Math.sqrt(camera.zoom);
+    const boxW = ctx.measureText(label).width + padX * 2 + swatchSize + 5 / Math.sqrt(camera.zoom);
+    const boxH = fontSize + 7 / Math.sqrt(camera.zoom);
+    const lx = Math.max(boxW * 0.5 + 10, Math.min(world.width - boxW * 0.5 - 10, pop.cx));
+    const ly = Math.max(26, Math.min(world.height - 22, pop.cy - r - boxH * 0.65));
+
+    ctx.fillStyle = 'rgba(13, 15, 19, 0.86)';
+    ctx.fillRect(lx - boxW * 0.5, ly - boxH * 0.5, boxW, boxH);
+    ctx.strokeStyle = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.58)`;
+    ctx.lineWidth = 1 / camera.zoom;
+    ctx.strokeRect(lx - boxW * 0.5, ly - boxH * 0.5, boxW, boxH);
+
+    ctx.fillStyle = pop.color;
+    ctx.fillRect(lx - boxW * 0.5 + padX * 0.75, ly - swatchSize * 0.5, swatchSize, swatchSize);
+    ctx.fillStyle = '#eceef2';
+    ctx.fillText(label, lx - boxW * 0.5 + padX * 0.75 + swatchSize + 5 / Math.sqrt(camera.zoom), ly + 0.5);
+    ctx.restore();
+  }
+
+  if (world.society && popStats.length >= 2) {
+    const allies = world.society.getAlliancePairs();
+    if (allies.length > 0) {
+      const byId = new Map();
+      for (let i = 0; i < popStats.length; i++) byId.set(popStats[i].id, popStats[i]);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(82, 209, 160, 0.32)';
+      ctx.lineWidth = 1.5 / Math.sqrt(camera.zoom);
+      ctx.setLineDash([7 / camera.zoom, 6 / camera.zoom]);
+      const fontSz = Math.max(8.5, 9.5 / Math.sqrt(camera.zoom));
+      ctx.font = `600 ${fontSz.toFixed(1)}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      for (let i = 0; i < allies.length; i++) {
+        const a = byId.get(allies[i].a);
+        const b = byId.get(allies[i].b);
+        if (!a || !b) continue;
+        const mx = (a.cx + b.cx) * 0.5;
+        const my = (a.cy + b.cy) * 0.5 - 45;
+        ctx.beginPath();
+        ctx.moveTo(a.cx, a.cy);
+        ctx.quadraticCurveTo(mx, my, b.cx, b.cy);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(82, 209, 160, 0.75)';
+        ctx.fillText('SOJUSZ', mx, my - 4);
+      }
+      ctx.restore();
+    }
+  }
+}
+
 function drawCreatures(minX, minY, maxX, maxY, timeSec) {
   const creatures = world.creatures;
   const selected = state.selectedCreature;
@@ -912,6 +1254,7 @@ function drawCreatures(minX, minY, maxX, maxY, timeSec) {
 
     const s = c.size;
     const cat = c.getDietCategory();
+    const pop = getPopulationInfo(c.popId);
     const cosA = Math.cos(c.angle);
     const sinA = Math.sin(c.angle);
     const perpX = -sinA;
@@ -945,6 +1288,48 @@ function drawCreatures(minX, minY, maxX, maxY, timeSec) {
     ctx.beginPath();
     ctx.arc(0, 0, s * auraScale, 0, Math.PI * 2);
     ctx.fill();
+
+    if (state.showConsciousness) {
+      if (c.isDreaming) {
+        const dreamPulse = 1.65 + Math.sin(timeSec * 2.2 + c.id) * 0.22;
+        ctx.strokeStyle = 'rgba(163, 137, 244, 0.42)';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.arc(0, 0, s * dreamPulse, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (c.consciousnessPhi > 0.45) {
+        const phiStrength = Math.min(1, (c.consciousnessPhi - 0.45) / 0.45);
+        const haloR = s * (1.46 + phiStrength * 0.32);
+        ctx.save();
+        ctx.rotate(timeSec * 0.8 + c.id * 0.5);
+        ctx.strokeStyle = `rgba(192, 132, 252, ${(0.22 + phiStrength * 0.45).toFixed(2)})`;
+        ctx.lineWidth = 1.1 + phiStrength * 0.9;
+        ctx.setLineDash([s * 0.45, s * 0.35]);
+        ctx.beginPath();
+        ctx.arc(0, 0, haloR, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (Math.abs(c.activeVocalSignal) > 0.44) {
+        ctx.fillStyle = c.activeVocalSignal < 0 ? 'rgba(251, 113, 133, 0.78)' : 'rgba(56, 189, 248, 0.78)';
+        ctx.beginPath();
+        ctx.arc(s * 1.15, 0, Math.max(1.8, s * 0.22), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (c.tacticalState === 'defend') {
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+        ctx.lineWidth = Math.max(1.8, s * 0.22);
+        ctx.beginPath();
+        ctx.arc(0, 0, s * 1.62, -0.95, 0.95);
+        ctx.stroke();
+      } else if (c.tacticalState === 'pack_hunt') {
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.55)';
+        ctx.lineWidth = Math.max(1.2, s * 0.14);
+        ctx.beginPath();
+        ctx.arc(0, 0, s * 1.54, -0.7, 0.7);
+        ctx.stroke();
+      }
+    }
 
     if (cat === 'herbivore') {
       const antSway = Math.sin(c.tailPhase * 0.7) * s * 0.18;
@@ -1060,6 +1445,17 @@ function drawCreatures(minX, minY, maxX, maxY, timeSec) {
     ctx.arc(s * 0.14, 0, s * 0.34, 0, Math.PI * 2);
     ctx.fill();
 
+    if (state.showPopulations) {
+      ctx.strokeStyle = pop.color;
+      ctx.globalAlpha = 0.72;
+      ctx.lineWidth = Math.max(1.15, s * 0.14);
+      ctx.beginPath();
+      ctx.arc(0, 0, s * 1.24, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      drawPopulationEmblem(ctx, pop.pattern, pop.color, s);
+    }
+
     const eyeSpread = Math.min(0.62, Math.max(0.24, c.fovAngle * 0.26));
     const eyeX = s * 0.52;
     const eyeY = s * eyeSpread;
@@ -1118,40 +1514,208 @@ function drawCreatures(minX, minY, maxX, maxY, timeSec) {
   if (selected && selected.alive) {
     drawCreatureRays(selected, true);
 
-    const pulse = 1 + Math.sin(timeSec * 6.0) * 0.1;
-    const r = (selected.size + 12) * pulse;
+    if (
+      selected.preyMemTimer > 0 &&
+      (selected.tacticalState === 'search_prey' ||
+        selected.tacticalState === 'pack_hunt' ||
+        selected.tacticalState === 'hunt')
+    ) {
+      ctx.save();
+      const pulseR = 9 + Math.sin(timeSec * 6.0) * 2.5;
+      ctx.strokeStyle =
+        selected.tacticalState === 'search_prey'
+          ? 'rgba(251, 191, 36, 0.82)'
+          : 'rgba(251, 113, 133, 0.72)';
+      ctx.lineWidth = 1.4 / Math.sqrt(camera.zoom);
+      ctx.setLineDash([5 / camera.zoom, 4 / camera.zoom]);
+      ctx.beginPath();
+      ctx.moveTo(selected.x, selected.y);
+      ctx.lineTo(selected.preyMemX, selected.preyMemY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.arc(selected.preyMemX, selected.preyMemY, pulseR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const fontSz = Math.max(8.5, 9.5 / Math.sqrt(camera.zoom));
+      ctx.font = `600 ${fontSz.toFixed(1)}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle =
+        selected.tacticalState === 'search_prey'
+          ? 'rgba(251, 191, 36, 0.95)'
+          : 'rgba(251, 113, 133, 0.9)';
+      ctx.fillText(
+        `TROP: ${selected.preyMemName || 'cel'} (${selected.preyMemTimer.toFixed(1)}s)`,
+        selected.preyMemX,
+        selected.preyMemY - pulseR - 5 / Math.sqrt(camera.zoom)
+      );
+      ctx.restore();
+    }
+
+    if (state.showConsciousness && selected.bonds && selected.bonds.length > 0) {
+      const relMap = {
+        parent: 'Rodzic',
+        child: 'Potomek',
+        partner: 'Partner',
+        friend: 'Towarzysz',
+        nemesis: 'Nemezis'
+      };
+      ctx.save();
+      const fontSz = Math.max(8.5, 9.5 / Math.sqrt(camera.zoom));
+      ctx.font = `600 ${fontSz.toFixed(1)}px "JetBrains Mono", monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let b = 0; b < selected.bonds.length; b++) {
+        const bond = selected.bonds[b];
+        if (bond.dead) continue;
+        let target = null;
+        for (let k = 0; k < creatures.length; k++) {
+          if (creatures[k].id === bond.id && creatures[k].alive) {
+            target = creatures[k];
+            break;
+          }
+        }
+        if (!target) continue;
+        const isNem = bond.affinity < 0;
+        ctx.strokeStyle = isNem ? 'rgba(226, 92, 82, 0.65)' : 'rgba(251, 191, 36, 0.58)';
+        ctx.lineWidth = 1.35 / Math.sqrt(camera.zoom);
+        if (isNem) ctx.setLineDash([6 / camera.zoom, 5 / camera.zoom]);
+        else ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(selected.x, selected.y);
+        ctx.lineTo(target.x, target.y);
+        ctx.stroke();
+
+        const mx = (selected.x + target.x) * 0.5;
+        const my = (selected.y + target.y) * 0.5;
+        const relTxt = `${relMap[bond.relation] || bond.relation}`;
+        ctx.fillStyle = isNem ? 'rgba(226, 92, 82, 0.9)' : 'rgba(251, 191, 36, 0.9)';
+        ctx.fillText(relTxt, mx, my - 6 / Math.sqrt(camera.zoom));
+      }
+      ctx.restore();
+    }
+
+    const pulse = 1 + Math.sin(timeSec * 5.0) * 0.06;
+    const r = (selected.size + 11) * pulse;
+    const corner = Math.max(4, r * 0.42);
     ctx.save();
-    ctx.strokeStyle = '#22d3ee';
-    ctx.lineWidth = 1.8 / Math.sqrt(camera.zoom);
+    ctx.strokeStyle = '#eceef2';
+    ctx.lineWidth = 1.5 / Math.sqrt(camera.zoom);
     ctx.beginPath();
-    ctx.arc(selected.x, selected.y, r, 0, Math.PI * 2);
+    ctx.moveTo(selected.x - r, selected.y - r + corner);
+    ctx.lineTo(selected.x - r, selected.y - r);
+    ctx.lineTo(selected.x - r + corner, selected.y - r);
+
+    ctx.moveTo(selected.x + r - corner, selected.y - r);
+    ctx.lineTo(selected.x + r, selected.y - r);
+    ctx.lineTo(selected.x + r, selected.y - r + corner);
+
+    ctx.moveTo(selected.x + r, selected.y + r - corner);
+    ctx.lineTo(selected.x + r, selected.y + r);
+    ctx.lineTo(selected.x + r - corner, selected.y + r);
+
+    ctx.moveTo(selected.x - r + corner, selected.y + r);
+    ctx.lineTo(selected.x - r, selected.y + r);
+    ctx.lineTo(selected.x - r, selected.y + r - corner);
     ctx.stroke();
 
-    const tick = 6 / Math.sqrt(camera.zoom);
-    ctx.beginPath();
-    ctx.moveTo(selected.x - r - tick, selected.y);
-    ctx.lineTo(selected.x - r + 2, selected.y);
-    ctx.moveTo(selected.x + r - 2, selected.y);
-    ctx.lineTo(selected.x + r + tick, selected.y);
-    ctx.moveTo(selected.x, selected.y - r - tick);
-    ctx.lineTo(selected.x, selected.y - r + 2);
-    ctx.moveTo(selected.x, selected.y + r - 2);
-    ctx.lineTo(selected.x, selected.y + r + tick);
-    ctx.stroke();
-
-    const fontSize = Math.max(10, 12 / Math.sqrt(camera.zoom));
-    ctx.font = `700 ${fontSize.toFixed(1)}px ui-sans-serif, system-ui, sans-serif`;
+    const fontSize = Math.max(9.5, 11 / Math.sqrt(camera.zoom));
+    ctx.font = `600 ${fontSize.toFixed(1)}px "JetBrains Mono", ui-monospace, monospace`;
     ctx.textAlign = 'center';
     const label = `${selected.name} · P${selected.generation}`;
     const tw = ctx.measureText(label).width;
     const lx = selected.x;
-    const ly = selected.y - r - 9 / Math.sqrt(camera.zoom);
-    ctx.fillStyle = 'rgba(7, 11, 20, 0.82)';
-    ctx.fillRect(lx - tw * 0.5 - 5, ly - fontSize, tw + 10, fontSize + 5);
-    ctx.fillStyle = '#67e8f9';
-    ctx.fillText(label, lx, ly - 1);
+    const ly = selected.y - r - 7 / Math.sqrt(camera.zoom);
+    ctx.fillStyle = 'rgba(13, 15, 19, 0.88)';
+    ctx.fillRect(lx - tw * 0.5 - 5, ly - fontSize, tw + 10, fontSize + 4);
+    ctx.strokeStyle = 'rgba(236, 238, 242, 0.28)';
+    ctx.lineWidth = 1 / camera.zoom;
+    ctx.strokeRect(lx - tw * 0.5 - 5, ly - fontSize, tw + 10, fontSize + 4);
+    ctx.fillStyle = '#eceef2';
+    ctx.fillText(label, lx, ly - 1.5);
     ctx.restore();
   }
+}
+
+function drawThoughtBubbles(minX, minY, maxX, maxY) {
+  if (!state.showConsciousness) return;
+  const creatures = world.creatures;
+  const selected = state.selectedCreature;
+  const placed = [];
+
+  const renderBubble = (c, isSelected) => {
+    if (!c || !c.alive || !c.bubbleText || c.bubbleTimer <= 0) return false;
+    for (let i = 0; i < placed.length; i++) {
+      const dx = placed[i].x - c.x;
+      const dy = placed[i].y - c.y;
+      if (dx * dx + dy * dy < 95 * 95) return false;
+    }
+    const alpha = Math.min(1, c.bubbleTimer / 0.8);
+    const fontSz = Math.max(8.5, (isSelected ? 10.2 : 9.2) / Math.sqrt(camera.zoom));
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = `500 ${fontSz.toFixed(1)}px "Plus Jakarta Sans", system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const text = c.bubbleText;
+    const tw = ctx.measureText(text).width;
+    const padX = 7 / Math.sqrt(camera.zoom);
+    const boxW = tw + padX * 2;
+    const boxH = fontSz + 7 / Math.sqrt(camera.zoom);
+    const bx = c.x;
+    const offsetAbove = isSelected ? c.size + 34 / Math.sqrt(camera.zoom) : c.size + 20 / Math.sqrt(camera.zoom);
+    const by = c.y - offsetAbove;
+
+    ctx.fillStyle = isSelected ? 'rgba(22, 18, 36, 0.9)' : 'rgba(13, 15, 22, 0.8)';
+    ctx.fillRect(bx - boxW * 0.5, by - boxH * 0.5, boxW, boxH);
+    ctx.strokeStyle = isSelected ? 'rgba(192, 132, 252, 0.72)' : 'rgba(163, 137, 244, 0.35)';
+    ctx.lineWidth = 1 / camera.zoom;
+    ctx.strokeRect(bx - boxW * 0.5, by - boxH * 0.5, boxW, boxH);
+
+    ctx.fillStyle = isSelected ? '#f3e8ff' : '#d5d9e2';
+    ctx.fillText(text, bx, by + 0.5);
+    ctx.restore();
+    placed.push({ x: c.x, y: c.y });
+    return true;
+  };
+
+  if (selected) {
+    renderBubble(selected, true);
+  }
+
+  if (camera.zoom >= 0.9) {
+    let bgCount = 0;
+    for (let i = 0; i < creatures.length && bgCount < 5; i++) {
+      const c = creatures[i];
+      if (c === selected || !c.alive || !c.bubbleText || c.bubbleTimer <= 0) continue;
+      if (c.x < minX - 40 || c.x > maxX + 40 || c.y < minY - 40 || c.y > maxY + 40) continue;
+      if (renderBubble(c, false)) bgCount++;
+    }
+  }
+}
+
+function drawBrushCursor() {
+  if (!pointer.insideCanvas || state.brushMode === 'none') return;
+  const x = pointer.worldX;
+  const y = pointer.worldY;
+  if (x < 0 || x > world.width || y < 0 || y > world.height) return;
+
+  const colorMap = {
+    food: '#52d1a0',
+    carrion: '#a389f4',
+    poison: '#e25c52',
+    creature: '#eceef2',
+    blessing: '#fbbf24'
+  };
+  const rad = state.brushMode === 'creature' ? 16 : state.brushMode === 'blessing' ? 68 : 22;
+  ctx.save();
+  ctx.strokeStyle = colorMap[state.brushMode] || '#eceef2';
+  ctx.lineWidth = 1.4 / camera.zoom;
+  ctx.setLineDash([4 / camera.zoom, 4 / camera.zoom]);
+  ctx.beginPath();
+  ctx.arc(x, y, rad, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
 }
 
 function render(timeSec) {
@@ -1177,7 +1741,11 @@ function render(timeSec) {
   drawCarrion(minX, minY, maxX, maxY, timeSec);
   drawPoison(minX, minY, maxX, maxY, timeSec);
   drawParticles();
+  drawSanctuaries(minX, minY, maxX, maxY, timeSec);
+  drawPopulations(minX, minY, maxX, maxY, timeSec);
   drawCreatures(minX, minY, maxX, maxY, timeSec);
+  drawThoughtBubbles(minX, minY, maxX, maxY);
+  drawBrushCursor();
 
   ctx.restore();
 }
@@ -1220,6 +1788,10 @@ function loop(now) {
     updateParticles(rawDt * Math.min(3.0, scale));
   }
 
+  if (state.selectedCreature && state.selectedCreature.alive) {
+    state.selectedCreature.observerAttentionTimer = Math.max(state.selectedCreature.observerAttentionTimer, 2.5);
+  }
+
   if (state.followSelected && state.selectedCreature && state.selectedCreature.alive) {
     const lerp = 1 - Math.exp(-8 * rawDt);
     camera.x += (state.selectedCreature.x - camera.x) * lerp;
@@ -1228,17 +1800,17 @@ function loop(now) {
 
   const timeSec = now * 0.001;
   render(timeSec);
-  hud.animateDna(timeSec);
+  hud.animateInspectorVisuals(timeSec);
 
   hudAccum += rawDt;
   if (hudAccum >= 0.08) {
     hudAccum = 0;
-    hud.update(fpsSmoothed);
+    hud.update(fpsSmoothed, viewW, viewH);
     foodChainModal.refreshIfOpen();
   }
 
   requestAnimationFrame(loop);
 }
 
-hud.update(60);
+hud.update(60, viewW, viewH);
 requestAnimationFrame(loop);

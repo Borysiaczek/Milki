@@ -1,13 +1,13 @@
 import { SPECIES, TOTAL_TARGETS } from '../sim/FoodChain.js';
 
 const TARGET_HEADERS = [
-  { label: 'Flora', color: 'text-emerald-300' },
-  { label: 'Padlina', color: 'text-violet-300' },
-  { label: 'Rośl', color: 'text-teal-300' },
-  { label: 'Padl', color: 'text-purple-300' },
-  { label: 'Wsz', color: 'text-amber-300' },
-  { label: 'Łowca', color: 'text-rose-300' },
-  { label: 'Alfa', color: 'text-sky-300' }
+  { label: 'Flora', color: 'text-[#52d1a0]' },
+  { label: 'Padlina', color: 'text-[#a389f4]' },
+  { label: 'Rośl', color: 'text-[#52d1a0]' },
+  { label: 'Padl', color: 'text-[#a389f4]' },
+  { label: 'Wsz', color: 'text-[#e5b045]' },
+  { label: 'Łowca', color: 'text-[#e25c52]' },
+  { label: 'Alfa', color: 'text-[#52a8f2]' }
 ];
 
 export class FoodChainModal {
@@ -92,15 +92,15 @@ export class FoodChainModal {
   renderAll() {
     const isEvo = this.world.foodChain.mode === 'evolution';
     if (isEvo) {
-      this.btnModeEvo.className = 'px-3 py-1.5 rounded-lg text-[11px] font-semibold border bg-purple-500/25 text-purple-200 border-purple-400/60 transition';
-      this.btnModeManual.className = 'px-3 py-1.5 rounded-lg text-[11px] font-semibold border bg-slate-900/70 text-slate-400 border-slate-700/70 hover:text-slate-200 transition';
-      this.elModeDesc.textContent = 'Tryb Ewolucyjny: każdy miłek posiada własne mutujące geny diety. Łańcuch pokarmowy sam kształtuje się przez selekcję naturalną — tabela poniżej pokazuje aktualny % osobników polujących na dany cel.';
-      this.elPresetsBar.classList.add('opacity-45');
+      this.btnModeEvo.className = 'px-3 py-1.5 rounded text-[11px] font-semibold border bg-[#eceef2] text-[#0d0f13] border-[#eceef2] transition';
+      this.btnModeManual.className = 'px-3 py-1.5 rounded text-[11px] font-medium border bg-[#14171d] text-[#8b929e] border-[#242932] hover:text-[#eceef2] transition';
+      this.elModeDesc.textContent = 'Tryb Ewolucyjny: każdy miłek dziedziczy i mutuje 7-genowy wektor preferencji pokarmowych. Tabela pokazuje aktualny odsetek żyjących osobników polujących na dany cel.';
+      this.elPresetsBar.classList.add('opacity-40');
     } else {
-      this.btnModeManual.className = 'px-3 py-1.5 rounded-lg text-[11px] font-semibold border bg-cyan-500/25 text-cyan-200 border-cyan-400/60 transition';
-      this.btnModeEvo.className = 'px-3 py-1.5 rounded-lg text-[11px] font-semibold border bg-slate-900/70 text-slate-400 border-slate-700/70 hover:text-slate-200 transition';
-      this.elModeDesc.textContent = 'Tryb Ręczny: klikaj komórki tabeli poniżej, aby samemu ułożyć drzewo pokarmowe („Wiersz zjada Kolumnę”), albo wybierz gotowy szablon.';
-      this.elPresetsBar.classList.remove('opacity-45');
+      this.btnModeManual.className = 'px-3 py-1.5 rounded text-[11px] font-semibold border bg-[#eceef2] text-[#0d0f13] border-[#eceef2] transition';
+      this.btnModeEvo.className = 'px-3 py-1.5 rounded text-[11px] font-medium border bg-[#14171d] text-[#8b929e] border-[#242932] hover:text-[#eceef2] transition';
+      this.elModeDesc.textContent = 'Tryb Ręczny: klikaj komórki macierzy („Wiersz zjada Kolumnę”), aby przebudować sieć troficzną w czasie rzeczywistym, albo wczytaj gotowy układ.';
+      this.elPresetsBar.classList.remove('opacity-40');
     }
     this.renderMatrix();
     this.drawGraph();
@@ -110,8 +110,8 @@ export class FoodChainModal {
     const chain = this.world.foodChain;
     const isEvo = chain.mode === 'evolution';
 
-    let html = `<tr class="border-b border-slate-800 text-[9.5px] font-mono">
-      <th class="py-1.5 px-2 text-left text-slate-500">ZJADAJĄCY ↓ / CEL →</th>`;
+    let html = `<tr class="border-b border-[#1f242d] text-[9.5px] font-mono">
+      <th class="py-1.5 px-2 text-left text-[#6e7684]">GATUNEK ↓ / CEL →</th>`;
     for (let t = 0; t < TARGET_HEADERS.length; t++) {
       html += `<th class="py-1.5 px-1.5 text-center ${TARGET_HEADERS[t].color}">${TARGET_HEADERS[t].label}</th>`;
     }
@@ -119,10 +119,10 @@ export class FoodChainModal {
 
     for (let s = 0; s < SPECIES.length; s++) {
       const sp = SPECIES[s];
-      html += `<tr class="border-b border-slate-800/60">
-        <td class="py-1.5 px-2 font-semibold text-[11px] whitespace-nowrap">
-          <span class="inline-block w-2 h-2 rounded-full mr-1.5" style="background:${sp.color}"></span>
-          <span class="text-slate-200">${sp.name}</span>
+      html += `<tr class="border-b border-[#171b22]">
+        <td class="py-1.5 px-2 font-medium text-[11px] whitespace-nowrap">
+          <span class="inline-block w-2 h-2 rounded-xs mr-1.5" style="background:${sp.color}"></span>
+          <span class="text-[#d5d9e2]">${sp.name}</span>
         </td>`;
 
       for (let t = 0; t < TOTAL_TARGETS; t++) {
@@ -130,20 +130,20 @@ export class FoodChainModal {
           const pct = Math.round(chain.evolvedRates[s][t] * 100);
           const strong = pct >= 45;
           const cellCls = strong
-            ? 'bg-purple-500/25 text-purple-200 border-purple-400/40'
+            ? 'bg-[#52d1a0]/18 text-[#7ee2ba] border-[#52d1a0]/40'
             : pct >= 15
-              ? 'bg-slate-800/80 text-slate-300 border-slate-700/60'
-              : 'bg-slate-950/60 text-slate-600 border-slate-800/50';
+              ? 'bg-[#1a1e26] text-[#c8cdd6] border-[#2a303b]'
+              : 'bg-[#0e1014] text-[#565e6b] border-[#1a1e26]';
           html += `<td class="p-1 text-center">
-            <div class="py-1 rounded border text-[10px] font-mono ${cellCls}">${pct}%</div>
+            <div class="py-1 rounded-xs border text-[10px] font-mono ${cellCls}">${pct}%</div>
           </td>`;
         } else {
           const active = chain.matrix[s][t] === 1;
           const btnCls = active
-            ? 'bg-cyan-500/25 text-cyan-200 border-cyan-400/60 shadow-[0_0_8px_rgba(34,211,238,0.18)]'
-            : 'bg-slate-950/70 text-slate-600 border-slate-800 hover:border-slate-600 hover:text-slate-300';
+            ? 'bg-[#52d1a0]/20 text-[#7ee2ba] border-[#52d1a0]/55 font-semibold'
+            : 'bg-[#111419] text-[#59606d] border-[#1f242d] hover:border-[#343b48] hover:text-[#c8cdd6]';
           html += `<td class="p-1 text-center">
-            <button data-cell="${s}:${t}" class="w-full py-1 rounded border text-[10px] font-mono transition ${btnCls}">${active ? 'TAK' : '—'}</button>
+            <button data-cell="${s}:${t}" class="w-full py-1 rounded-xs border text-[10px] font-mono transition ${btnCls}">${active ? 'TAK' : '—'}</button>
           </td>`;
         }
       }
@@ -176,8 +176,8 @@ export class FoodChainModal {
     ctx.clearRect(0, 0, w, h);
 
     const nodes = [
-      { x: w * 0.32, y: h - 26, label: 'Flora', color: '#4ade80', count: this.world.food.length },
-      { x: w * 0.68, y: h - 26, label: 'Padlina', color: '#c084fc', count: this.world.carrion.length },
+      { x: w * 0.32, y: h - 25, label: 'Flora', color: '#52d1a0', count: this.world.food.length },
+      { x: w * 0.68, y: h - 25, label: 'Padlina', color: '#a389f4', count: this.world.carrion.length },
       { x: w * 0.14, y: h * 0.52, label: 'Rośl', color: SPECIES[0].color, count: stats.herbivores },
       { x: w * 0.34, y: h * 0.56, label: 'Padl', color: SPECIES[1].color, count: stats.scavengers },
       { x: w * 0.54, y: h * 0.42, label: 'Wsz', color: SPECIES[2].color, count: stats.omnivores },
@@ -204,8 +204,8 @@ export class FoodChainModal {
 
         ctx.save();
         ctx.strokeStyle = fromNode.color;
-        ctx.globalAlpha = 0.22 + strength * 0.62;
-        ctx.lineWidth = 1.0 + strength * 1.6;
+        ctx.globalAlpha = 0.22 + strength * 0.58;
+        ctx.lineWidth = 1.0 + strength * 1.5;
         ctx.beginPath();
         ctx.moveTo(fromNode.x, fromNode.y);
         ctx.quadraticCurveTo(mx, my, toNode.x, toNode.y);
@@ -221,35 +221,35 @@ export class FoodChainModal {
         ctx.fillStyle = fromNode.color;
         ctx.beginPath();
         ctx.moveTo(ax, ay);
-        ctx.lineTo(ax - Math.cos(ang - 0.45) * 7, ay - Math.sin(ang - 0.45) * 7);
-        ctx.lineTo(ax - Math.cos(ang + 0.45) * 7, ay - Math.sin(ang + 0.45) * 7);
+        ctx.lineTo(ax - Math.cos(ang - 0.45) * 6.5, ay - Math.sin(ang - 0.45) * 6.5);
+        ctx.lineTo(ax - Math.cos(ang + 0.45) * 6.5, ay - Math.sin(ang + 0.45) * 6.5);
         ctx.closePath();
         ctx.fill();
         ctx.restore();
       }
     }
 
-    ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.font = '600 9.5px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
     for (let i = 0; i < nodes.length; i++) {
       const n = nodes[i];
       const rad = i < 2 ? 15 : 18;
-      ctx.fillStyle = '#0b1120';
+      ctx.fillStyle = '#101216';
       ctx.beginPath();
       ctx.arc(n.x, n.y, rad, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = n.color;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.6;
       ctx.stroke();
 
       ctx.fillStyle = n.color;
-      ctx.fillText(n.label, n.x, n.y - 3);
-      ctx.font = '600 8.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillText(String(n.count), n.x, n.y + 7);
-      ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillText(n.label, n.x, n.y - 3.5);
+      ctx.font = '500 8.5px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#c8cdd6';
+      ctx.fillText(String(n.count), n.x, n.y + 6.5);
+      ctx.font = '600 9.5px "JetBrains Mono", monospace';
     }
   }
 }

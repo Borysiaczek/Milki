@@ -1,9 +1,9 @@
 export const SPECIES = [
-  { id: 'herbivore', index: 0, name: 'Roślinożerca', short: 'Rośl', color: '#2dd4bf', badgeBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40' },
-  { id: 'scavenger', index: 1, name: 'Padlinożerca', short: 'Padl', color: '#a78bfa', badgeBg: 'bg-violet-500/20 text-violet-300 border-violet-400/40' },
-  { id: 'omnivore', index: 2, name: 'Wszystkożerca', short: 'Wsz', color: '#fbbf24', badgeBg: 'bg-amber-500/20 text-amber-300 border-amber-400/40' },
-  { id: 'predator_red', index: 3, name: 'Łowca Szkarłatny', short: 'Łowca', color: '#fb7185', badgeBg: 'bg-rose-500/20 text-rose-300 border-rose-400/40' },
-  { id: 'predator_apex', index: 4, name: 'Drapieżnik Alfa', short: 'Alfa', color: '#38bdf8', badgeBg: 'bg-sky-500/20 text-sky-300 border-sky-400/40' }
+  { id: 'herbivore', index: 0, name: 'Roślinożerca', short: 'Rośl', color: '#52d1a0', badgeBg: 'bg-[#52d1a0]/12 text-[#7ee2ba] border-[#52d1a0]/35' },
+  { id: 'scavenger', index: 1, name: 'Padlinożerca', short: 'Padl', color: '#a389f4', badgeBg: 'bg-[#a389f4]/12 text-[#beb0fa] border-[#a389f4]/35' },
+  { id: 'omnivore', index: 2, name: 'Wszystkożerca', short: 'Wsz', color: '#e5b045', badgeBg: 'bg-[#e5b045]/12 text-[#f0c770] border-[#e5b045]/35' },
+  { id: 'predator_red', index: 3, name: 'Łowca Szkarłatny', short: 'Łowca', color: '#e25c52', badgeBg: 'bg-[#e25c52]/12 text-[#f0867e] border-[#e25c52]/35' },
+  { id: 'predator_apex', index: 4, name: 'Drapieżnik Alfa', short: 'Alfa', color: '#52a8f2', badgeBg: 'bg-[#52a8f2]/12 text-[#85c3f9] border-[#52a8f2]/35' }
 ];
 
 export const RESOURCE_COUNT = 2;
@@ -72,7 +72,21 @@ export class FoodChain {
     this.mode = 'manual';
     this.matrix = Array.from({ length: SPECIES.length }, () => new Uint8Array(TOTAL_TARGETS));
     this.evolvedRates = Array.from({ length: SPECIES.length }, () => new Float32Array(TOTAL_TARGETS));
+    this.speciesCanHunt = new Uint8Array(SPECIES.length);
     this.applyPreset('pyramid');
+  }
+
+  _refreshHuntFlags() {
+    for (let i = 0; i < SPECIES.length; i++) {
+      let can = 0;
+      for (let t = 2; t < TOTAL_TARGETS; t++) {
+        if (this.matrix[i][t]) {
+          can = 1;
+          break;
+        }
+      }
+      this.speciesCanHunt[i] = can;
+    }
   }
 
   applyPreset(presetId) {
@@ -122,12 +136,14 @@ export class FoodChain {
       this.matrix[4][0] = 1;
       this.matrix[4][1] = 1;
     }
+    this._refreshHuntFlags();
   }
 
   toggleRule(speciesIdx, targetIdx) {
     if (speciesIdx < 0 || speciesIdx >= SPECIES.length) return;
     if (targetIdx < 0 || targetIdx >= TOTAL_TARGETS) return;
     this.matrix[speciesIdx][targetIdx] = this.matrix[speciesIdx][targetIdx] ? 0 : 1;
+    this._refreshHuntFlags();
   }
 
   canEatPlant(creature) {
@@ -169,6 +185,7 @@ export class FoodChain {
 
   canEatCreature(predator, prey) {
     if (predator === prey || !prey.alive) return false;
+    if (this.mode !== 'evolution' && !this.speciesCanHunt[predator.speciesIdx]) return false;
     const targetIdx = 2 + prey.speciesIdx;
     if (this.mode === 'evolution') {
       const affinity = predator.trophicGenes[targetIdx];

@@ -77,6 +77,7 @@ export class SpatialGrid {
 
   queryRadius(x, y, radius, out = this.defaultQueryBuffer) {
     out.length = 0;
+    if (this.count === 0) return out;
     const inv = this.invCellSize;
     let minCx = ((x - radius) * inv) | 0;
     let maxCx = ((x + radius) * inv) | 0;
